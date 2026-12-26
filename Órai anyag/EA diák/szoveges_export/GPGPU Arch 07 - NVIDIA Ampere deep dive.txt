@@ -1,8 +1,17 @@
-NVIDIA - Ampere
-deep dive
-Gábor Valasek
-                LAST UPDATED: MARCH 2024
-At a glance
+========== 1. oldal ==========
+
+GPGPU - architectures
+ NVIDIA Ampere architecture deep dive
+                         05
+         Gábor Valasek (valasek@inf.elte.hu)
+
+========== 2. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 3. oldal ==========
+
+At a glance
 ●   Ampere was the second generation ray tracing NVIDIA GPU released in 2020
 ●   It is an umbrella term, as for most NVIDIA GPUs, it encapsulates two distinct
     product lines:
@@ -11,7 +20,10 @@ Gábor Valasek
           ■ GA102: 3080, 3090, A6000 RTX, A40
           ■ GA104: 3070
 ●   It is based on Samsung’s ‘8nm’ 8N process
-In numbers
+
+========== 4. oldal ==========
+
+In numbers
 ●   7 GPCs
 ●   Each GPC contains
      ○   6 TPCs
@@ -28,13 +40,22 @@ Gábor Valasek
      ○   1 RT Core (2nd gen)
      ○   256 KB register file partitioned into 4 64 KB parts
      ○   128 KB of configurable L1/Shared memory
-In numbers
+
+========== 5. oldal ==========
+
+In numbers
 ●   12 x 32 bit memory controllers (384 bit)
 ●   512 KB L2 cache per controller (6144 KB in total)
 ●   An SM partition can now service 2 FP32 operations per clock (in Turing: it
     could only double issue a float-int operation pair)
-SM
-SM
+
+========== 6. oldal ==========
+
+SM
+
+========== 7. oldal ==========
+
+SM
 
 
 
@@ -45,7 +66,10 @@ Gábor Valasek
      * texture cache
 
      128 bytes/clock
-SMSP
+
+========== 8. oldal ==========
+
+SMSP
 
                        Uniform
                                     General registers (64KB)
@@ -64,7 +88,10 @@ Gábor Valasek
 
 
                                   Tensor (MMA)
-SMSP
+
+========== 9. oldal ==========
+
+SMSP
           NVIDIA refers to these pipelines as ‘datapaths’.
 
                                        Uniform
@@ -84,7 +111,10 @@ Gábor Valasek
 
 
                                                          1xTensor (MMA)
-SM
+
+========== 10. oldal ==========
+
+SM
 ●   Re-arranged the two main datapaths:
      ○   1 with 16 FP32 CUDA Cores
      ○   1 with 16 FP32 CUDA Cores and 16 INT32
@@ -92,7 +122,10 @@ Gábor Valasek
      ○   either execute 32 FP32 operations
      ○   or execute 16 FP32 and 16 INT32 operations
 ●   They kept the Turing double-speed FP16 operations (HFMA)
-Unified shared memory
+
+========== 11. oldal ==========
+
+Unified shared memory
 ●   Graphics mode: 64 KB L1 data/texture cache + 48 KB shared + 16 KB
     reserved for the graphics pipeline operations
 ●   In compute mode:
@@ -109,7 +142,10 @@ Gábor Valasek
                    64 KB                            64 KB
 
                    28 KB                            100 KB
-Tensor cores
+
+========== 12. oldal ==========
+
+Tensor cores
 ●   4 per SM
 ●   256 FP16/32 FMA per clock
 ●   3rd gen now supports FP16, BF16 (alternative to IEEE FP16), TF32 (‘tensor
@@ -119,14 +155,32 @@ Gábor Valasek
     beyond what is representable with FP16
 ●   Faster execution if your input matrices are (lower bound) matches of
     particular sparsity patterns
-Tensor cores
-NVIDIA types
-Structured sparsity acceleration
-RT cores
+
+========== 13. oldal ==========
+
+Tensor cores
+
+========== 14. oldal ==========
+
+NVIDIA types
+
+========== 15. oldal ==========
+
+Structured sparsity acceleration
+
+========== 16. oldal ==========
+
+RT cores
 ●   Some caching and throughput optimizations
 ●   And some other nice goodies
-NVIDIA ISA
-NVIDIA ISA levels
+
+========== 17. oldal ==========
+
+NVIDIA ISA
+
+========== 18. oldal ==========
+
+NVIDIA ISA levels
 
 
                API               API   API
@@ -143,7 +197,10 @@ Gábor Valasek
 
 
                           SASS
-Instruction
+
+========== 19. oldal ==========
+
+Instruction
 There are two types of instructions:
 
 ●   Fixed latency (coupled)
@@ -151,11 +208,17 @@ There are two types of instructions:
 
 On Maxwell, fixed latency counting was moved into the compiler while unknown
 latencies are handled via barriers.
-float4 main() : SV_TARGET
+
+========== 20. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(1,0,0, 1);
 }
-float4 main() : SV_TARGET
+
+========== 21. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(1,0,0, 1);
 }
@@ -171,7 +234,10 @@ latencies are handled via barriers.
      BRA 0x50
      NOP
      NOP
-float4 main() : SV_TARGET
+
+========== 22. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(1,0,0, 1);
 }
@@ -187,7 +253,10 @@ latencies are handled via barriers.
      BRA 0x50
      NOP
      NOP
-float4 main() : SV_TARGET
+
+========== 23. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(1,0,0, 1);
                        SASS is intentionally not documented. You can guess a bit.
@@ -204,7 +273,10 @@ latencies are handled via barriers.
      BRA 0x50
      NOP
      NOP
-float4 main() : SV_TARGET
+
+========== 24. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(1,0,0, 1);
 }
@@ -220,14 +292,23 @@ latencies are handled via barriers.
      BRA 0x50
      NOP
      NOP
-Registers
+
+========== 25. oldal ==========
+
+Registers
 ●   R0-254 registers are general purpose local registers (like VGPRs on AMD)
 ●   RZ is a special ZERO register
-float4 main() : SV_TARGET
+
+========== 26. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(0.125, 0.25, 0.5, 1.0);
 }
-float4 main() : SV_TARGET
+
+========== 27. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(0.125, 0.25, 0.5, 1.0);
 }
@@ -243,7 +324,10 @@ latencies are handled via barriers.
     BRA 0x50
     NOP
     NOP
-float4 main() : SV_TARGET
+
+========== 28. oldal ==========
+
+float4 main() : SV_TARGET
 {
     return float4(0.125, 0.25, 3.14159, 1.0);
 }
@@ -259,11 +343,17 @@ latencies are handled via barriers.
     BRA 0x50
     NOP
     NOP
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 29. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4(texC, 0, 1);
 }
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 30. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4(texC, 0, 1);
 }
@@ -280,7 +370,10 @@ latencies are handled via barriers.
         MOV R3, 0x3f800000
         EXIT
         BRA 0x90
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 31. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4(texC, 0, 1);
 }
@@ -298,7 +391,10 @@ latencies are handled via barriers.
         MOV R3, 0x3f800000
         EXIT
         BRA 0x90
-float4 main(noperspective float2 texC: TEXCOORD) : SV_TARGET
+
+========== 32. oldal ==========
+
+float4 main(noperspective float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4( texC.xy, 1.0.xx );
 }
@@ -312,7 +408,10 @@ latencies are handled via barriers.
                       BRA 0x50
                       NOP
                       NOP
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 33. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = texC.x * texC.y + texC.x;
     return float4(val.xxx, 1.0);
@@ -329,7 +428,10 @@ latencies are handled via barriers.
      MOV R1, R0
      MOV R2, R0
      EXIT
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 34. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = sin(texC.x);
     return float4(val.xxx, 1.0);
@@ -345,7 +447,10 @@ latencies are handled via barriers.
      MOV R1, R0
      MOV R2, R0
      EXIT
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 35. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = tan(texC.x);
     return float4(val.xxx, 1.0);
@@ -365,12 +470,18 @@ latencies are handled via barriers.
       MOV R1, R0
       MOV R2, R0
       EXIT
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 36. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x < 0.5) return float4(1, 0, 0, 1);
     else              return float4(0, 1, 0, 1);
 }
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 37. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x < 0.5) return float4(1, 0, 0, 1);
     else               return float4(0, 1, 0, 1);
@@ -388,7 +499,10 @@ latencies are handled via barriers.
      FSET.BF.GEU.FTZ.AND R1, R1, 0.5, PT
      EXIT
      BRA 0x90
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 38. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x < 0.5) return float4(1, 0, 0, 1);
     else               return float4(0, 1, 0, 1);
@@ -406,7 +520,10 @@ latencies are handled via barriers.
      FSET.BF.GEU.FTZ.AND R1, R1, 0.5, PT
      EXIT
      BRA 0x90
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 39. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x < 0.5) return float4(0.7, 0, 0, 1);
     else               return float4(0, 0.8, 0, 1);
@@ -423,7 +540,10 @@ latencies are handled via barriers.
      FSEL R1, RZ, 0.80000001192092895508, !P0
      EXIT
      BRA 0xa0
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 40. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x < 0.5) return float4(0.7, 0, 0, 1);
     else               return float4(0, 0.8, 0, 1);
@@ -442,7 +562,10 @@ latencies are handled via barriers.
      FSEL R1, RZ, 0.80000001192092895508, !P0
      EXIT
      BRA 0xa0
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 41. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     if (texC.x > 0.5) return float4(0.7, 0, 0, 1);
     else               return float4(0, 0.8, 0, 1);
@@ -459,7 +582,10 @@ latencies are handled via barriers.
      FSEL R1, RZ, 0.80000001192092895508, P0
      EXIT
      BRA 0xa0
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 42. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = texC.x < texC.y ? sin(texC.x) : cos(texC.y);
     return float4(val.xxx, 1.0);
@@ -480,7 +606,10 @@ latencies are handled via barriers.
            MOV R1, R0
            MOV R2, R0
            EXIT
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 43. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = texC.x < texC.y ? sin(texC.x) : cos(texC.y);
     return float4(val.xxx, 1.0);
@@ -503,7 +632,10 @@ latencies are handled via barriers.
            MOV R1, R0
            MOV R2, R0
            EXIT
-Control code
+
+========== 44. oldal ==========
+
+Control code
 ●   Instructions are 8 bytes
 ●   Every couple of lines the compiler injects some execution-related information,
     such as data stall cycles for coupled instructions, etc. called control codes
@@ -514,7 +646,10 @@ latencies are handled via barriers.
 
 
      stall : yield : write barrier : read barrier : wait barrier
-Control code
+
+========== 45. oldal ==========
+
+Control code
 ●   Instructions are 8 bytes
 ●   Every couple of lines the compiler injects some execution-related information,
     such as data stall cycles for coupled instructions, etc. called control codes
@@ -529,7 +664,10 @@ latencies are handled via barriers.
 
                    Signals that there will be a 0-15 cycles long stall after this
                 instruction. 0 means dual-issue with the subsequent instruction.
-Control code
+
+========== 46. oldal ==========
+
+Control code
 ●   Instructions are 8 bytes
 ●   Every couple of lines the compiler injects some execution-related information,
     such as data stall cycles for coupled instructions, etc. called control codes
@@ -543,7 +681,10 @@ latencies are handled via barriers.
 
 
                           Hint. Changing warps is usually free.
-Control code
+
+========== 47. oldal ==========
+
+Control code
 ●   Instructions are 8 bytes
 ●   Every couple of lines the compiler injects some execution-related information,
     such as data stall cycles for coupled instructions, etc. called control codes
@@ -557,7 +698,10 @@ latencies are handled via barriers.
 
 
                          Set barriers after read-write operations.
-Control code
+
+========== 48. oldal ==========
+
+Control code
 ●   Instructions are 8 bytes
 ●   Every couple of lines the compiler injects some execution-related information,
     such as data stall cycles for coupled instructions, etc. called control codes
@@ -571,7 +715,10 @@ latencies are handled via barriers.
 
 
                   Which barrier to wait on before executing this instruction.
- Control codes
+
+========== 49. oldal ==========
+
+ Control codes
 
               stall : yield : write barrier : read barrier : wait barrier
 
@@ -583,13 +730,19 @@ latencies are handled via barriers.
 --:-:3:-:1   S2R by, SR_CTAID.Y; // Set Dep 3
 01:-:-:Y:d   ISETP.GE.AND P0, PT, tid, 128, PT; // Wait Dep 1   Stall 13
 06:-:-:-:1   SEL blk, by, bx, P0;               // Wait Dep 2,3
-Control codes
+
+========== 50. oldal ==========
+
+Control codes
 ●   It was investigated upon Turing release that instructions have become 128
     bits that includes the opcodes and the instruction dependent data (>=91 bits)
     plus the control codes (>=23 bits)
      ○   So no longer batched
 ●   Source: https://arxiv.org/pdf/1903.07486
-Registers
+
+========== 51. oldal ==========
+
+Registers
 Valid destination and source locations include:
 
      ●    RX for registers
@@ -598,7 +751,10 @@ Valid destination and source locations include:
      ●    PX for predicate registers
      ●    UPX for uniform predicate registers
      ●    c[X][Y] for constant memory
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 52. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4( iGlobalTime.xxx, 1.0 );
 }
@@ -614,7 +770,10 @@ Valid destination and source locations include:
     IMAD.U32 R0, RZ, RZ, cx[UR4][0x8]
     MOV R1, cx[UR4][0x8]
     MOV R2, cx[UR4][0x8]
-                        float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 53. oldal ==========
+
+                        float4 main(float2 texC: TEXCOORD) : SV_TARGET
                         {
                             return float4( iGlobalTime.xxx, 1.0 );
                         }
@@ -630,8 +789,14 @@ Memory into a Uniform       IMAD.MOV.U32 R3, RZ, RZ, 0x3f800000
                             IMAD.U32 R0, RZ, RZ, cx[UR4][0x8]
                             MOV R1, cx[UR4][0x8]
                             MOV R2, cx[UR4][0x8]
-float3 val = normalize( texC.xyx );
-float3 val = normalize( texC.xyx );
+
+========== 54. oldal ==========
+
+float3 val = normalize( texC.xyx );
+
+========== 55. oldal ==========
+
+float3 val = normalize( texC.xyx );
 
 
 
@@ -650,11 +815,17 @@ Memory into a Uniform       IMAD.MOV.U32 R3, RZ, RZ, 0x3f800000
   FMUL.FTZ R0, R0, R4
   FMUL.FTZ R1, R1, R4
   MOV R2, R0
-float3 n          = texC.xyx;
+
+========== 56. oldal ==========
+
+float3 n          = texC.xyx;
 float   lenSq     = dot(n, n);
 float   oneOverLen = ( lenSq != 0.0 ) ? rsqrt( lenSq ) : 1.0;
 float3 val = oneOverLen * n;
-float3 n           = texC.xyx;
+
+========== 57. oldal ==========
+
+float3 n           = texC.xyx;
 float   lenSq      = dot(n, n);
 float   oneOverLen = ( lenSq != 0.0 ) ? rsqrt( lenSq ) : 1.0;
 float3 val = oneOverLen * n;
@@ -675,8 +846,14 @@ float3 val = oneOverLen * n;
                   FMUL.FTZ R0, R0, R2
                   FMUL.FTZ R1, R1, R2
                   MOV R2, R0
-for ( int i = 0; i < 16; ++i ) val += texC.x;
-for ( int i = 0; i < 16; ++i ) val += texC.x;
+
+========== 58. oldal ==========
+
+for ( int i = 0; i < 16; ++i ) val += texC.x;
+
+========== 59. oldal ==========
+
+for ( int i = 0; i < 16; ++i ) val += texC.x;
 
 
 
@@ -689,11 +866,17 @@ float3 val = oneOverLen * n;
          FFMA.FTZ R0, R0, 15, R0
          MOV R1, R0
          MOV R2, R0
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 60. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     return float4( acos(texC.x).xxx, 1.0 );
 }
-IPA.PASS R5, a[0x7c]
+
+========== 61. oldal ==========
+
+IPA.PASS R5, a[0x7c]
 IPA.PASS R0, a[0x80]
 MOV R3, 0x3f000000
 MUFU.RCP R1, R5
@@ -728,7 +911,10 @@ FSEL R1, R0, R1, P0
 @!P1 FFMA.FTZ R0, R2, 0.93318945169448852539, R1
 @P0   FMUL.FTZ R0, R0, 2
 MOV R1, R0
-float4 main(float2 texC: TEXCOORD) : SV_TARGET
+
+========== 62. oldal ==========
+
+float4 main(float2 texC: TEXCOORD) : SV_TARGET
 {
     float val = 0.0;
     for ( int i = 0; i < iterMax; ++i ) val += texC.r;
@@ -736,7 +922,10 @@ MOV R1, R0
 
     return float4( val.xxx, 1.0 );
 }
-IPA.PASS R1, a[0x7c]
+
+========== 63. oldal ==========
+
+IPA.PASS R1, a[0x7c]
 ULDC UR4, c[0x18][0x7c]
 IPA.PASS R0, a[0x80]
 USHF.L.U32.HI UR4, URZ, 0x5, UR4
@@ -774,4 +963,3 @@ IMAD.MOV.U32 R0, RZ, RZ, R2
 IMAD.MOV.U32 R1, RZ, RZ, R0
 IMAD.MOV.U32 R2, RZ, RZ, R0
 IMAD.MOV.U32 R3, RZ, RZ, 0x3f800000
-

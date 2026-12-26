@@ -1,0 +1,751 @@
+========== 1. oldal ==========
+
+         1. Gyakorlat
+
+    CUDA Programozás
+
+          Balázs Endre Szigeti
+
+    Algoritmusok és Alkalmazásaik Tanszék
+Informatikai Kar, Informatikatudományi Intézet
+       Eötvös Loránd Tudományegyetem
+
+
+          September 17, 2025
+
+
+                                                   September 17, 2025   1 / 26
+
+========== 2. oldal ==========
+
+Bevezető
+
+
+
+Ha kérdés, vagy probléma merül fel
+    https://google.com
+    Ami ide fog mutatni: https://stackoverflow.com
+    Amennyiben nincs segı́tség próbálkozzatok itt: https://docs.nvidia.com/cuda/
+    Kérdezzetek minket:
+       ▶   Teams
+       ▶   E-mail: szigetibalazs@inf.elte.hu
+
+
+
+
+                                                                    September 17, 2025   2 / 26
+
+========== 3. oldal ==========
+
+Hogyan lehet GPU-t programozni?
+
+
+
+
+                                  September 17, 2025   3 / 26
+
+========== 4. oldal ==========
+
+Különböző API-k
+A GPU programozáshoz használt API-kat a különböző módon osztályozhatjuk
+
+
+
+
+                                                                         September 17, 2025   4 / 26
+
+========== 5. oldal ==========
+
+CUDA
+     Első megjelenés: 2007
+     Két hozzáférési szint:
+        ▶   Driver API (C driver API) — alacsony szintű, részletes vezérlés
+        ▶   Runtime API — C++98 nyelvkiterjesztés; speciális operátorok és dekorátorok
+            különválasztják a host és device kódot
+     Fordı́tó: NVCC
+     Licensz / jelleg: zárt, proprietáris technológia — képességei az aktuális NVIDIA
+     hardverekre vannak hangolva
+
+Fejlesztő: NVIDIA Corporation
+
+Rövid kiegészı́tés
+CUDA (Compute Unified Device Architecture) a GPGPU számı́tástechnika egyik vezető
+platformja; széles körben használt gépi tanulásban, numerikus számı́tásokban és valós idejű
+nagy teljesı́tményű számı́tásoknál.
+                                                                                  September 17, 2025    5 / 26
+
+========== 6. oldal ==========
+
+CUDA fejlesztői eszközök: Nsight Systems és Nsight Compute
+
+Nsight Systems                                  Nsight Compute
+
+    Rendszerszintű teljesı́tményprofilozás        Részletes kernel-szintű elemzés
+    Láthatóvá teszi a CPU–GPU                     Teljesı́tmény- és erőforrás-metrikák (pl.
+    interakciókat                                   memóriahasználat, warp-kihasználtság)
+    Idővonal-alapú vizualizáció                  Forráskód és assembly összevetése
+    Segı́t megtalálni a szűk                       Optimalizációs javaslatok
+    keresztmetszeteket                               Elsősorban egyes kernelek
+    Hasznos több szálú és több GPU-s            finomhangolására való
+    programoknál
+  → Nsight Systems: Hol van a gond?”            Nsight Compute: Miért lassú a kernel?”
+
+
+
+                                                                           September 17, 2025     6 / 26
+
+========== 7. oldal ==========
+
+GPU API-k tulajdonságai
+Magas szinten, majdnem az összes API ugyanazt tudja:
+    Listázás: támogatott eszközök lekérdezése, tulajdonságok vizsgálata, eszköz(ök)
+    kiválasztása futtatáshoz
+    Memóriakezelés: memória lefoglalása az eszközön, adatmozgatás
+    Eszközprogram futtatása: fordı́tás és/vagy bináris betöltés, majd végrehajtás a megadott
+    adatokon
+    Szinkronizáció és diagnosztika
+Memóriakezelés:
+    Általában explicit módon kell kezelni az adatok lefoglalását és mozgatását az eszközre.
+    Két alapvetően eltérő adattárolási lehetőség van:
+      ▶   Data buffers — C-szerű 1D tömbök tetszőleges adattal
+      ▶   Textures — 1, 2 vagy 3 dimenziós adatok; korlátozott formátum, de extra szolgáltatások.
+          Nagy előnyük, hogy optimálisabb elrendezést használnak, jobb adatlokalitással, ı́gy a
+          szomszédos értékek gyorsabban elérhetők.
+
+                                                                                September 17, 2025       7 / 26
+
+========== 8. oldal ==========
+
+Memória Hierarchia
+
+
+
+    Registers / Shared memory:
+      ▶ Nagyon gyors
+      ▶ Csak az adott szál / blokk fér hozzá
+      ▶ Élettartam: a szál vagy blokk futásáig
+
+    Global memory:
+      ▶ Akár 150× lassabb a regiszternél vagy a
+        megosztott memóriánál
+      ▶ Hozzáférhető mind a host, mind a device oldalról
+      ▶ Élettartam: az alkalmazás teljes ideje alatt
+
+
+
+
+                                                               September 17, 2025   8 / 26
+
+========== 9. oldal ==========
+
+Eszközadatok
+
+
+
+
+                Figure: System management interface
+
+
+
+
+                                                      September 17, 2025   9 / 26
+
+========== 10. oldal ==========
+
+Kezdjünk programozni!
+
+
+
+                         Cave! Hic sunt dracones!
+
+
+
+
+                            September 17, 2025   10 / 26
+
+========== 11. oldal ==========
+
+Hello World!
+
+int main(void) {
+    printf("Hello World!\n");
+    return 0;
+}
+
+    Standard C, ami a Host-on futtatódik
+    NVIDIA compiler (nvcc) lehet olyan kód futtatására használni, nem tartalmazz device
+    kódot.
+Output:
+$ nvcc hello_world.cu
+$ ./a.out
+Hello World!
+$
+
+
+                                                                        September 17, 2025    11 / 26
+
+========== 12. oldal ==========
+
+CUDA kernel példa
+                                      Részletek:
+   // CUDA kernel
+   __global__ void mykernel(void) {        A CUDA C/C++ global kulcsszó
+   }                                       olyan függvényt jelöl, amely:
+                                            ▶   a device-on (GPU-n) fut
+   int main(void) {                         ▶   de a Host (CPU) kódjából hı́vható meg
+       mykernel<<<1,1>>>();               Az nvcc szétválasztja a forráskódot Host
+       printf("Hello World!\n");          és Device komponensekre:
+       return 0;                            ▶ Az eszközfüggvényeket (pl. mykernel())
+   }                                          az NVIDIA fordı́tó dolgozza fel
+                                            ▶ A hagyományos függvényeket (pl.
+
+                                              main()) a szokásos fordı́tó (pl. gcc)
+
+
+
+
+                                                                  September 17, 2025    12 / 26
+
+========== 13. oldal ==========
+
+CUDA kernel példa
+                                                 Részletek:
+     // CUDA kernel
+     __global__ void mykernel(void) {                 A CUDA C/C++ global kulcsszó
+     }                                                olyan függvényt jelöl, amely:
+                                                         ▶   a device-on (GPU-n) fut
+     int main(void) {                                    ▶   de a Host (CPU) kódjából hı́vható meg
+         mykernel<<<1,1>>>();                         Az nvcc szétválasztja a forráskódot Host
+         printf("Hello World!\n");                    és Device komponensekre:
+         return 0;                                       ▶ Az eszközfüggvényeket (pl. mykernel())
+     }                                                     az NVIDIA fordı́tó dolgozza fel
+                                                         ▶ A hagyományos függvényeket (pl.
+
+                                                           main()) a szokásos fordı́tó (pl. gcc)
+Két új szintaktikai elem:
+      global – megjelöli a függvényt mint kernelt, amely a host-ról lehet meghı́vni, de az
+    eszközön fut.
+    <<<    >>> – a végrehajtási konfiguráció szintaxisa, rács és blokk méreteit adja meg.
+
+                                                                               September 17, 2025    12 / 26
+
+========== 14. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)
+ cudaMemcpy(...)
+ saxpy<<< ... >>> (...)
+ cudaMemcpy(...)
+ cudaFree(...)
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 15. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)             −→ Lefoglaljuk az adataink számára a memóriát az eszközön
+ cudaMemcpy(...)
+ saxpy<<< ... >>> (...)
+ cudaMemcpy(...)
+ cudaFree(...)
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 16. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)             −→ Lefoglaljuk az adataink számára a memóriát az eszközön
+ cudaMemcpy(...)             −→ Feltöltjük az adatainkat az eszközre
+ saxpy<<< ... >>> (...)
+ cudaMemcpy(...)
+ cudaFree(...)
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 17. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)             −→ Lefoglaljuk az adataink számára a memóriát az eszközön
+ cudaMemcpy(...)             −→ Feltöltjük az adatainkat az eszközre
+ saxpy<<< ... >>> (...)      −→ Lefuttatjuk a számı́tást
+ cudaMemcpy(...)
+ cudaFree(...)
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 18. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)             −→ Lefoglaljuk az adataink számára a memóriát az eszközön
+ cudaMemcpy(...)             −→ Feltöltjük az adatainkat az eszközre
+ saxpy<<< ... >>> (...)      −→ Lefuttatjuk a számı́tást
+ cudaMemcpy(...)             −→ Letöltjük az eredményt
+ cudaFree(...)
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 19. oldal ==========
+
+CUDA szintaxis
+
+
+A CUDA szintaxis törekszik az egyszerűségre, C-analógiára támaszkodva
+
+
+ saxpy(...){ ... }           −→ Definiáljuk a kernelt, amely minden xi elemre lefut
+ cudaMalloc(...)             −→ Lefoglaljuk az adataink számára a memóriát az eszközön
+ cudaMemcpy(...)             −→ Feltöltjük az adatainkat az eszközre
+ saxpy<<< ... >>> (...)      −→ Lefuttatjuk a számı́tást
+ cudaMemcpy(...)             −→ Letöltjük az eredményt
+ cudaFree(...)               −→ Felszabadı́tjuk a lefoglalt memóriát
+
+
+
+
+                                                                              September 17, 2025   13 / 26
+
+========== 20. oldal ==========
+
+CUDA memória kezelés (Fontos!)
+
+
+   Host és device memória elkülönül
+     ▶   Device pointerek a GPU memóriára mutatnak
+           ⋆   Átadhatók host kódnak
+           ⋆   Nem dereferálhatók a host kódból
+     ▶   Host pointerek a CPU memóriára mutatnak
+           ⋆   Átadhatók device kódnak
+           ⋆   Nem dereferálhatók a device kódból
+   Egyszerű CUDA API az eszközmemória kezelésére
+     ▶   cudaMalloc(), cudaFree(), cudaMemcpy()
+     ▶   Hasonlóak a C megfelelőikhez: malloc(), free(), memcpy()
+
+
+
+
+                                                                      September 17, 2025   14 / 26
+
+========== 21. oldal ==========
+
+Vektorösszeadás
+Feladat: Ci = Ai + Bi   ∀i
+
+int main() {
+    int n = 5;
+    int A[5] = {1,2,3,4,5};
+    int B[5] = {10,20,30,40,50};
+    int C[5];
+
+    for (int i = 0; i < n; i++)
+        C[i] = A[i] + B[i];
+
+    for (int i = 0; i < n; i++)
+        printf("%d ", C[i]);
+}
+Megjegyzés: nagyobb vektorokra dinamikus memória és párhuzamosı́tás → CUDA
+
+                                                                    September 17, 2025   15 / 26
+
+========== 22. oldal ==========
+
+CUDA példa: SAXPY kernel
+
+Feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+__global__ void saxpy(double a,
+                      double *x,
+                      double *y,
+                      int n) {
+    int gidx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a * x[gidx] + y[gidx];
+    }
+}
+
+
+
+
+                                                         September 17, 2025   16 / 26
+
+========== 23. oldal ==========
+
+CUDA példa: SAXPY kernel
+
+Feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+__global__ void saxpy(double a,
+                      double *x,
+                      double *y,
+                      int n) {
+    int gidx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a * x[gidx] + y[gidx];
+    }
+}
+
+=⇒ CUDA mindig void-dal tér vissza és kötelező annotálni   global   szintaxissal
+
+
+
+
+                                                                         September 17, 2025   16 / 26
+
+========== 24. oldal ==========
+
+CUDA példa: SAXPY kernel
+
+Feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+__global__ void saxpy(double a,
+                      double *x,
+                      double *y,
+                      int n) {
+    int gidx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a * x[gidx] + y[gidx];
+    }
+}
+
+=⇒ CUDA mindig void-dal tér vissza és kötelező annotálni global szintaxissal
+=⇒ A beépı́tett változók tartalmazzák a szál indexeit a többdimenziós számı́tási rácsban. Itt a
+lineáris indexet számı́tjuk ki.
+
+
+                                                                                September 17, 2025   16 / 26
+
+========== 25. oldal ==========
+
+CUDA példa: SAXPY kernel
+
+Feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+__global__ void saxpy(double a,
+                      double *x,
+                      double *y,
+                      int n) {
+    int gidx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a * x[gidx] + y[gidx];
+    }
+}
+
+=⇒ CUDA mindig void-dal tér vissza és kötelező annotálni global szintaxissal
+=⇒ A beépı́tett változók tartalmazzák a szál indexeit a többdimenziós számı́tási rácsban. Itt a
+lineáris indexet számı́tjuk ki.
+
+
+                                                                                September 17, 2025   16 / 26
+
+========== 26. oldal ==========
+
+SAXPY: CUDA kernel vs. soros ciklus
+Matematikai feladat: minden elemre számı́tsuk ki
+
+                                      xi = a · xi + yi
+
+
+CUDA kernel                                    Soros ciklus
+__global__ void saxpy(double a,           for(int gidx=0; gidx<n; ++gidx) {
+                      double *x,              x[gidx] = a*x[gidx] + y[gidx];
+                      double *y,          }
+                      int n) {
+    int gidx = blockIdx.x*blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a*x[gidx] + y[gidx];
+    }
+}
+
+
+
+                                                              September 17, 2025   17 / 26
+
+========== 27. oldal ==========
+
+SAXPY: CUDA kernel vs. soros ciklus
+Matematikai feladat: minden elemre számı́tsuk ki
+
+                                       xi = a · xi + yi
+
+
+CUDA kernel                                     Soros ciklus
+__global__ void saxpy(double a,           for(int gidx=0; gidx<n; ++gidx) {
+                      double *x,              x[gidx] = a*x[gidx] + y[gidx];
+                      double *y,          }
+                      int n) {
+    int gidx = blockIdx.x*blockDim.x + threadIdx.x;
+    if (gidx < n) {
+        x[gidx] = a*x[gidx] + y[gidx];
+    }
+}
+Megjegyzés: A CUDA kernel minden szál egy elemre számol, mı́g a soros ciklus egymás után
+végzi az összeadást.
+                                                                       September 17, 2025   17 / 26
+
+========== 28. oldal ==========
+
+Memóriafoglalás a Host-on
+Feladat: foglaljuk le a GPU memóriát a vektorok számára.
+double *buffer_x = nullptr;
+double *buffer_y = nullptr;
+
+// Memoriafoglalas a GPU-n
+cudaMalloc((void**)&buffer_x, N * sizeof(double));
+cudaMalloc((void**)&buffer_y, N * sizeof(double));
+
+
+
+
+                                                               September 17, 2025   18 / 26
+
+========== 29. oldal ==========
+
+Memóriafoglalás a Host-on
+Feladat: foglaljuk le a GPU memóriát a vektorok számára.
+double *buffer_x = nullptr;
+double *buffer_y = nullptr;
+
+// Memoriafoglalas a GPU-n
+cudaMalloc((void**)&buffer_x, N * sizeof(double));
+cudaMalloc((void**)&buffer_y, N * sizeof(double));
+
+Megjegyzések:
+    buffer x és buffer y pointerek a GPU memóriát fogják mutatni.
+    cudaMalloc lefoglal N darab double méretű elemet.
+    A foglalt memóriát később cudaFree()-val kell felszabadı́tani.
+    Hasonló a C malloc()-hoz, de a GPU memóriára vonatkozik.
+
+                                                                         September 17, 2025   18 / 26
+
+========== 30. oldal ==========
+
+Adatok feltöltése a GPU-ra
+Feladat: másoljuk az adatokat a host memóriából a GPU memóriába.
+const int N = ...;
+std::vector<double> X(N); // Input data here
+std::vector<double> Y(N); // and here
+
+// Copy to GPU
+cudaMemcpy(buffer_x, X.data(), N * sizeof(double), cudaMemcpyHostToDevice);
+cudaMemcpy(buffer_y, Y.data(), N * sizeof(double), cudaMemcpyHostToDevice);
+
+
+
+
+                                                                         September 17, 2025   19 / 26
+
+========== 31. oldal ==========
+
+Adatok feltöltése a GPU-ra
+Feladat: másoljuk az adatokat a host memóriából a GPU memóriába.
+const int N = ...;
+std::vector<double> X(N); // Input data here
+std::vector<double> Y(N); // and here
+
+// Copy to GPU
+cudaMemcpy(buffer_x, X.data(), N * sizeof(double), cudaMemcpyHostToDevice);
+cudaMemcpy(buffer_y, Y.data(), N * sizeof(double), cudaMemcpyHostToDevice);
+
+Megjegyzések:
+    buffer x és buffer y most már tartalmazzák a host adatait a GPU memóriában.
+    cudaMemcpy hasonló a C/C++ memcpy() függvényéhez, de host → device irányban.
+    A másolás irányát az utolsó paraméter (‘cudaMemcpyHostToDevice‘) határozza meg.
+    Hasonlóan lehet visszamásolni a GPU eredményt host-ra
+
+                                                                         September 17, 2025   19 / 26
+
+========== 32. oldal ==========
+
+CUDA kernel indı́tása: SAXPY
+
+Matematikai feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+// Kernel inditas
+dim3 grid_size(1);
+dim3 block_size(N);
+saxpy<<<grid_size, block_size>>>(scalar, buffer_x, buffer_y, N);
+
+
+
+
+                                                                     September 17, 2025   20 / 26
+
+========== 33. oldal ==========
+
+CUDA kernel indı́tása: SAXPY
+
+Matematikai feladat: minden elemre számı́tsuk ki xi = a · xi + yi
+// Kernel inditas
+dim3 grid_size(1);
+dim3 block_size(N);
+saxpy<<<grid_size, block_size>>>(scalar, buffer_x, buffer_y, N);
+Megjegyzések:
+    Itt 1 blokk indı́tódik N szállal.
+    Egy blokkban maximum 1024 szál lehet.
+    Ha több szálra van szükség, növelni kell a grid size-ot.
+    Minden szál egy-egy elemet számol ki a vektorban.
+
+
+
+                                                                     September 17, 2025   20 / 26
+
+========== 34. oldal ==========
+
+Eredmények visszamásolása és memória felszabadı́tása
+
+std::vector<double> Result(N);
+
+// Eredmenyek visszamasolasa a host memriba
+cudaMemcpy(Result.data(), buffer_x, N*sizeof(double), cudaMemcpyDeviceToHost);
+
+// GPU memoria felszabaditasa
+cudaFree(buffer_x);
+cudaFree(buffer_y);
+
+
+
+
+                                                               September 17, 2025   21 / 26
+
+========== 35. oldal ==========
+
+Eredmények visszamásolása és memória felszabadı́tása
+
+std::vector<double> Result(N);
+
+// Eredmenyek visszamasolasa a host memriba
+cudaMemcpy(Result.data(), buffer_x, N*sizeof(double), cudaMemcpyDeviceToHost);
+
+// GPU memoria felszabaditasa
+cudaFree(buffer_x);
+cudaFree(buffer_y);
+Megjegyzések:
+    Figyeld a cudaMemcpyDeviceToHost irányt, ami a GPU → host másolást jelzi.
+    A cudaFree()-val felszabadı́tjuk a korábban lefoglalt GPU memóriát.
+    Mindig ügyelj a memória felszabadı́tására a program végén!
+
+
+                                                                       September 17, 2025   21 / 26
+
+========== 36. oldal ==========
+
+Mi zajlik a háttérben
+
+
+
+
+                          September 17, 2025   22 / 26
+
+========== 37. oldal ==========
+
+CUDA vs. OpenCL összehasonlı́tás
+ Kérdés              CUDA                 OpenCL
+ Tı́pusa               Zárt technológia   Szabadon implementálható sz-
+                                            abvány
+ Ki fejleszti?         NVIDIA               Khronos, sok gyártó
+ Támogatott hardver   NVIDIA GPU-k         Sokféle eszköz (CPU, GPU,
+                                            FPGA, DSP, . . . )
+ Forráskód           Egyetlen source      Külön source
+ Nyelv                 C / C++ nyújtás    A host oldal bármilyen nyelven
+                                            kommunikálhat az API-val,
+ Fordı́tó             nvcc                 A host kód a nyelvi fordı́tóval,
+                                            a device kód a gyártó által biz-
+                                            tosı́tott driverrel fordul
+
+                                                          September 17, 2025       23 / 26
+
+========== 38. oldal ==========
+
+CUDA vs. OpenCL: fontos szempontok
+ Szempont          CUDA                                 OpenCL
+ Inicializáció   Implicit                             Platform, eszköz, kontextus és
+                                                        parancssor létrehozása
+ Adatkezelés      Explicit        memóriafoglalás,   Explicit memóriafoglalás, bi-
+                   másolás a GPU-ra,          vis-    zonyos adatmozgások implicit
+                   szamásolás a host-ra               módon történnek, a host-ra vis-
+                                                        szamásolás explicit
+ Kernel            Olyan, mint egy függvényhı́vás,   Forráskód betöltése,       pro-
+                   de speciális szintaxissal           gramobjektum          létrehozása,
+                                                        fordı́tás,       argumentumok
+                                                        beállı́tása,       parancssorba
+                                                        helyezés végrehajtásra
+ CQM               Implicit                             Explicit
+
+                                                                                September 17, 2025   24 / 26
+
+========== 39. oldal ==========
+
+CUDA / OpenCL szótár
+
+ CUDA            OpenCL
+ Grid            NDRange
+ Thread block    Work group
+ Thread          Work item
+ Thread ID       Global ID
+ Block index     Block ID
+ Thread index    Local ID
+ Shared memory   Local memory
+ Registers       Private memory
+
+
+
+                                  September 17, 2025   25 / 26
+
+========== 40. oldal ==========
+
+CUDA programozási jó tanácsok
+
+Teljesı́tmény tippek                              Hibakeresés és best practice
+
+    Minimalizáld a host–device másolásokat          Használd a cuda-memcheck-et
+    Használd a gyors memóriát: registers →          memóriahibákhoz
+    shared → global                                    Profilozz Nsight Systems és Nsight
+    Egymáshoz közeli szálak egymáshoz              Compute segı́tségével
+    közeli cı́meket olvassanak                        Tartsd külön a host és device kódot
+    Sok szál indı́tása a magas kihasználtság       Kerüld a túl sok szinkronizációt
+    érdekében                                        Olvasható, moduláris kód → könnyebb
+    Azonos munkát végezzenek a szálak)              optimalizálni
+    Kerüld a felesleges kernelindı́tásokat
+          Először helyesen kell működnie, csak utána érdemes optimalizálni!
+
+
+                                                                            September 17, 2025   26 / 26

@@ -1,0 +1,421 @@
+========== 1. oldal ==========
+
+                              Chapter 3.
+                                 The x86 instruction set
+
+
+                  Grafikus Processzorok Tudományos Célú Programozása
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 2. oldal ==========
+
+Assembly language
+• Assembly language:
+ Instead of bit codes (machine code), short few letter names (mnemonics)
+ for instructions and registers.
+
+
+ Almost 1→1 correspondence to the machine code, it is easy to write the
+ compiler:
+
+• Assembler:
+ The program that translates the text assembly language program to
+ machine code (binary)
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 3. oldal ==========
+
+x86 Assembly
+• Registers:                          SI – Source Index,
+  Tinstructions perform operations on DI – Destination Index
+  the data stored in registers, the
+  data must first be moved from       Segment registers:
+  memory to them.                     CS – Code segment
+                                      DS – Data segment
+• The original 16-bit registers are:  SS – Stack segment
+                                          ES – Extra segment
+ AX, BX, CX, DX - General purpose
+                                          Flag register
+ SP – Stack Pointer                       IP – Instruction pointer
+ (e.g. points to the top of the stack)
+ BP – Base Pointer
+ (e.g. points to local variables)
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 4. oldal ==========
+
+x86 Assembly instructions
+• Some of the more important 8086 Instructions:
+   • Data movement : MOV, XCHG, PUSH, POP, IN, OUT, XLAT
+   • Logical: AND, OR, NOT, XOR
+   • Bit operations: SHL, SHR, SAL, SAR, ROL, ROR
+   • Arithmetic: INC, DEC, ADD, ADC, SUB, SBB, MUL, IMUL, DIV, IDIV, NEG
+   • Logical: CMP (subtraction), TEST (logical AND)
+   • Branching: unconditional: JMP, conditional (based on flags): J...
+   • Loop: LOOPE, LOOPNE, LOOPNZ, LOOPZ
+   • Subroutine: CALL, RET
+
+
+                                                   Signed integers: represented as
+                                                                     complements!
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 5. oldal ==========
+
+x86 Assembly instructions
+• 186: Subroutine: ENTER, LEAVE Data move: PUSHA, POPA
+• 286: mainly task and authorization management extensions
+• 386: 32-bit registers!, extended bit operations, data movement,
+   loop, conditional return
+• 486: BSWAP: swap bytes, CMPXCHG: atomic compare and swap,
+    cache instructions, XADD: replacement and addition
+• Pentium: CPUID, Model specific auxiliary/diagnostic registers,
+        RDTSC: clock counter, MMX
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 6. oldal ==========
+
+x86 Assembly instructions
+                                                                Summary of the
+• MMX:                                                          instruction set
+
+ Reuse of x87 processor registers as random-access registers.
+ Switching between the two types of operation is expensive!
+
+ On these registers: SIMD (single instruction, multiple data) operations
+
+ Integer operations only (8x8 bits, 4x16 bits, 2x32 bits, or 1x64 bits):
+ Wide MOV: movd (32 bit), movq (64 bit)
+ Logical operations: PXOR, POR, PAND, PANDN + shift
+ Arithmetic: addition, subtraction, multiplication, comparison, packing
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 7. oldal ==========
+
+x86 Assembly instructions
+• Pentium Pro: CMOV.. : conditional (flag based) data movement
+• SSE: 8 new, independent, 128-bit wide registers,        Alignment !
+  single precision floating-point instructions!
+ (Integer instructions (+, *, min, max , average) still affect MMX registers!)
+ CPU: selective movement, prefetch, fence,
+ non-temporal (NT) operations
+ SSE instructions:
+ Arithmetic: +, -, *, /, reciprocal, square root, 1/root, max, min,
+ average, shuffle , unpack!
+ Logical, Comparison operations: similar to MMX.
+ Data movement, Cache + fence, conversions (integer-floating point).
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 8. oldal ==========
+
+x86 Assembly instructions
+SSE examples:          (for an overview, see here)
+
+
+
+• Shuffle
+ the third operand encodes the rearrangement
+
+
+
+
+• Multiplication on one value (lane) or on the entire register:
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 9. oldal ==========
+
+x86 Assembly instructions
+• SSE2: +8 new registers, extension of MMX instructions to SSE registers,
+  64-bit floating-point operations, some 128-bit integer operations.
+
+   • All SSE operations are extended to the appropriate data types,
+     also shuffle is extended.
+   • Approximate reciprocal calculation
+   • Read, Read / Write fence
+   • PAUSE – waiting for a lock (more on that later, at parallelization)
+   • More non-temporal and cache-related operations
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 10. oldal ==========
+
+x86 Assembly instructions
+• SSE3 : Horizontal (within a register) operations (+, -), unaligned move , duplication, float →integer
+  conversion without rounding.
+• SSSE3 : even more horizontal +, - instructions, absolute value, integer multiplication and addition!,
+  in place shuffle , conditional negation, bit manipulation.
+• SSE4 : conditional copy, various roundings, comparison (string !), conversions,
+  scalar product, absolute difference sum, CRC check sum calculation, bit counting, leading 0
+  counting
+• AES : instructions supporting encryption steps and key generation
+• AVX : register expansion to 256 bits, instructions with 3 operands, but mainly only data movement
+  and shuffle
+  FMA3/4 : fused multiply and add
+• AVX2 : extensions of integer operations to 256 bits, reading from discontinuous memory, conditional
+  reading, shift and shuffle variants.
+• AVX-512 : 512-bit wide registers, smarter mask and conditional operations, cycle handling
+  operations, approximate and more precise reciprocal, 1/root, power, calculation .
+    • AVX-512 extensions: 4-step scalar product and FMA for neural networks
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 11. oldal ==========
+
+ IEEE 754 - Floating point standard
+• 1960-1970: all floating-point calculations were done entirely with
+  software emulation,
+ complete chaos in the representations, completely absurd errors:
+            𝑥
+ 1 ⋅ 𝑥 ≠ 𝑥,   ≠ 1, 𝑥 − 𝑦 = 0, when 𝑥 ≠ 𝑦 all of these for particular values!
+            𝑥
+ The result: completely unportable numerical programs full of workarounds!
+
+• 1976: Intel began designing a floating-point
+  co-processor alongside the 8086. The goal was the "best" arithmetic!
+
+• 1977: Meetings to eradicate the anarchy began, many microprocessor
+  manufacturers were represented (Intel, National Semiconductor, Zilog, Motorola, IBM).
+ At the meeting, Intel presents some functions of the co-processor and
+ why they decided on them.
+
+  Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 12. oldal ==========
+
+IEEE 754 - Floating point standard
+• 1977-1981: Long debate about gradual underflow
+ This is a much more serious problem than one
+                                                                   http://www.cise.ufl.edu/%7Emssz/CompOrg/MIPS-SciNotation-ovfl1.gif
+
+
+
+
+ might think, a lot of numerical code has become
+ unusable due to underflows rounding to 0…
+
+ This is a minor problem in university level calculations, but when an
+ anti-air missile misses its target, it costs lives ...   Read more about the
+                                                                                                                                        history of IEEE 754
+
+• 1980-1985: The standard is still a draft, but most manufacturers
+  have already started to implement it: Intel, AMD, Apple, ELXSI, IBM,
+ Motorola, National Semiconductor, Weitek, Zilog, AT&T...
+• 1985: The standard is officially published.
+            What every programmer should know about floating point arithmetic!
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 13. oldal ==========
+
+IEEE 754 - Floating point standard
+
+Single precision                                                                  Bias = 127
+
+
+
+
+Double precision                                                                  Bias = 1023
+
+
+
+
+                              (−1)𝑠𝑖𝑔𝑛 ∙ 2𝑒𝑥𝑝𝑜𝑛𝑒𝑛𝑡−𝑏𝑖𝑎𝑠 ∙ (1 + 𝑓𝑟𝑎𝑐𝑡𝑖𝑜𝑛)
+
+
+               Other important things: rounding, overflow, underflow, NaN, Inf…
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 14. oldal ==========
+
+What accuracy can be achieved?
+
+Notes:
+• IEEE defines other accuracies.
+• On CPU hardware, single and double precision is available
+• GPUs also have half (5-bit exponent, 11-bit fraction, approx. 3-4 decimal places)
+
+• If we need greater (less) but known accuracy, we can solve it with
+  software, which is much more expensive (approx. 2-5x more expensive)
+
+• If, in addition, we want to change the accuracy dynamically, the cost
+  increases further (100x-1000x depending on the size of the number)
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 15. oldal ==========
+
+x87 Assembly instructions
+• x87: The instruction set of the math co-processor
+• 8 x 80-bit wide floating-point registers, in a stack structure, operations operate on
+  them, on 32/64/80-bit floating-point numbers, or on 16/32-bit integers
+  Operations:
+  Data / stack movement
+  +, -, *, /, compare, test for 0
+  square root, absolute value, remainder, tan, atan, 2 exponentiation,
+  2𝑥 − 1, 𝑦 ∙ 𝑙𝑜𝑔2 𝑥,𝑦 ∙ 𝑙𝑜𝑔2 (𝑥 + 1)
+
+mathematical constants ( 0, 1, 𝜋, ln 2 , 𝑙𝑜𝑔2 𝑒, 𝑙𝑜𝑔2 10, 𝑙𝑜𝑔10 2) rounding
+• 387: Sin, Cos, SinCos
+• Pentium Pro: conditional move
+• SSE3: truncation to integer, without rounding
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 16. oldal ==========
+
+Machine Learning motivated extensions
+Some of the most recent additions to the instruction set are:
+• bfloat16: a 16-bit floating point format:1 bit sign + 8 bit exp + 7 bit significand
+         (different from the IEEE half that has:1 bit sign + 5 bit exp + 10 bit significand)
+  It is a truncated float, so conversion is very simple. Also available on GPUs and TPUs
+
+• Mixed precision operations:
+  AVX-512 Vector Neural Network Instructions (VNNI):
+  8-bit integer dot product with 16-bit integer accumulator
+  (similar operations are also available on GPUs)
+
+  4VNNIW: perform 4 of these instructions, with automatically fetching the next data in
+  the later instructions.
+
+  (these are not available on all processors)
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 17. oldal ==========
+
+Approximate x86 instruction timings
+Operation         Latency      Operation                 Latency       Operation           Latency
+Shift / Rot       1-4          MMX                       1-9           FADD/FSUB/FABS      2-6
+AND / OR / XOR    1-4          SSE Integer               1-9           FMUL                7-8
+Compare / test    1-4          SSE most single ops 1-12                FDIV                23-44
+Call ( Ret )      5 (8)        SSE single mul            3-7           FSQRT               23-44
+         • sub
+Integer add/      1-8          SSE single div /          10-40         FSIN, FCOS          160-280
+                               sqrt
+Integer mulI      3-18                                                 FSINCOS             160-250
+                               SSE2 most double ops      1-12          FPTAN               225-300
+Integer div       32-103
+                               SSE2 double mul           3-7           FPATAN              150-300
+                               SSE2 double div /         14-70         FSCALE              60
+                               sqrt
+                                                                       FYL2X/FYL2XP1       100-250
+                               SSE2 128bit int           1-10
+                               SSE3 / SSE4               1-14      Only the ratios between operations are
+                               AVX ratios approx. same as SSE                  representative
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 18. oldal ==========
+
+Time costs in modern computer technology
+    Operation                                      Time cost [ns]   Time cost [ms]
+    1 clock cycle on a 3 GHz processor             1                1e-6
+    L1 cache access                                0.5              5e-7
+    Branch misprediction                           5                5e-6
+
+
+
+
+                                                                                     Source and recommended video
+    L2 cache access                                7                7e-6
+    Mutex lock / unlock                            25               2.5e-5
+    RAM access                                     100              0.0001
+    1kB data compression with Snappy               3000             0.003
+    Transferring 1kB of data on a 1 Gbps network   10000            0.01
+    Random reading of 4 kB of data from SSD        150000           0.15
+    Continuous reading of 1 MB of data from RAM    250000           0.25
+    Round trip within a data center                500000           0.5
+    reading of 1 MB of data from SSD               1e6              1
+    Hard disk 'seek' (search) time                 1e7              10
+    1 MB data continuous reading from disk         2e7              20
+    TCP/IP
+Dániel     packet
+       Berényi        Ferenccontinents
+                   between
+               – Máté        Nagy-Egri             1.5e8            150
+
+========== 19. oldal ==========
+
+Current situation
+
+
+• Today, most of the performance is achieved by using the
+  vector instruction set, which is much more optimal and
+  efficient than the original x86/x87 instructions
+
+• In order to be able to transfer the 4-8-16 component values
+  into the vector registers, appropriate data locality and
+  alignment is required in the memory!
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 20. oldal ==========
+
+x86 Assembly Instructions - Summary
+• x86 is an instruction set that has been developing and gaining
+  complexity for decades but is still mostly backwards compatible.
+
+• The total number of different possible instructions is in the
+  thousands.
+
+• The ever-widening SIMD registers and instructions are slowly
+  developing into an independent language, the optimal use of
+  which is not easy (most of the time we are left to the compiler).
+
+• New instructions speed up the most frequently used operations.
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 21. oldal ==========
+
+Reading materials:
+Cosine similarity SIMD optimization case-study:
+
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 22. oldal ==========
+
+Reading materials:
+
+Intel Manuals :
+• Intel® 64 and IA-32 Architectures Developer's Manual: Vol. 1
+• Intel® 64 and IA-32 Architectures Developer's Manual: Vol. 3A
+
+Agner Fog's website, where detailed optimization articles, tests
+and source codes can be found.
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri

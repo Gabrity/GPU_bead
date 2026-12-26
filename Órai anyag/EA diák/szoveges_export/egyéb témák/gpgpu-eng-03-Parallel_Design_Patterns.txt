@@ -1,0 +1,388 @@
+========== 1. oldal ==========
+
+Parallel design patterns
+
+========== 2. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 3. oldal ==========
+
+ Case studies on parallel design patterns
+  ▪ Map
+  ▪ (Gather)
+  ▪ (Scatter)
+  ▪ Stencil
+  ▪ Reduce
+  ▪ Scan
+
+========== 4. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 5. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 6. oldal ==========
+
+ Application of a multivariate function.
+  ▪ One-to-One mapping
+
+ Typically combined with different patterns.
+  ▪ New patterns arise.
+
+ About implementation
+  ▪ Could be carried in-place (on the input).
+
+========== 7. oldal ==========
+
+P   P
+
+========== 8. oldal ==========
+
+P
+
+========== 9. oldal ==========
+
+Gather: Process „P” collects data from
+multiple locations and has a single unit
+of output.
+
+
+                         P
+
+========== 10. oldal ==========
+
+P
+
+========== 11. oldal ==========
+
+Scatter: Process „P” touches
+multiple output elements given a
+unit of input data.
+
+       P
+
+========== 12. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 13. oldal ==========
+
+   Overview
+    ▪ N input elements, N output elements.
+    ▪ Output is calculated based on some context of the element being
+      processed.
+    ▪ 1D, 2D, 3D, ….
+
+   Applications
+    ▪ E.g.: Running filter (in-place)
+    ▪ E.g.: Blurring (not in-place)
+       ▪ Box filter, Gaussian filter, …
+
+   Techniques
+    ▪ Convolution, Median, Finite differences,
+      Bilateral filtering, etc
+
+   Implementation
+    ▪ Convolution: Separable? => Speedup!
+
+========== 14. oldal ==========
+
+ Important aspects:
+ ▪ Stencil has a fixed pattern of input data access.
+ ▪ Stencil touches each output element.
+
+
+ Problem of its naive implementation:
+ ▪ Data reuse. 
+   ▪ Q: A solution? E.g. for runing mean?
+ ▪ Task:
+   ▪ Q: How many times wouls stencil access the
+     the same data?
+
+========== 15. oldal ==========
+
+ Q: Based on what design pattern the
+ following can work …
+
+ ▪ Summation?
+ ▪ Conditional assignment?
+ ▪ Sorting?
+
+========== 16. oldal ==========
+
+ Map:                       Scatter:
+  ▪ Index space →            ▪ Index space → Input
+      (Input, Output)         ▪ „One-to-Many”
+  ▪ „One-to-One”
+                             Stencil:
+ Gather:                     ▪ Index space →
+  ▪ Index space → Output         (Input*, Output)
+  ▪ „Many-to-One”             ▪ „Several-to-One”
+
+========== 17. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 18. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 19. oldal ==========
+
+~”Compression”
+ ▪ Given an operation: ⊕
+   ▪ Associative.
+   ▪ Commutative?
+ ▪ Given Input where the operation can be used.
+ ▪ The input is reduced using the operation:
+   ▪ E.g.: Sum (operation: +)
+   ▪ E.g.: Selection of maximum
+
+========== 20. oldal ==========
+
+Applications
+ ▪ Summation, Maximum-selection …
+
+ ▪ Only-Associative case: A stage of the Scan
+   design pattern! („Up-Sweep”)
+
+========== 21. oldal ==========
+
+Implementation
+ ▪ In-place, or using „alternated” Input-Output
+   arrays.
+ ▪ Synchronization is needed for efficiency.
+
+ ▪ Regarding the properties of the operation:
+   ▪ Associative: Base-case.
+   ▪ Commutative: Efficient memory and cache usage and
+     other benefits. Con: order of data changes.
+
+========== 22. oldal ==========
+
+       Values:
+Step
+       „get_id”   0   1   2   3   4   5   6   7
+ 1
+       Values:
+Step
+       „get_id” 0         1       2       3
+ 2
+       Values:
+Step
+       „get_id”   0               1
+ 3
+       Values:
+Step
+       „get_id” 0
+ 4
+       Values:
+
+========== 23. oldal ==========
+
+       Values:
+
+Step
+ 1     „get_id”   0   1   2   3   4   5   6   7
+       Values:
+
+Step
+ 2     „get_id”   0   1   2   3
+
+       Values:
+Step
+ 3     „get_id”   0   1
+       Values:
+Step
+       „get_id”   0
+ 4
+       Values:
+
+========== 24. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 25. oldal ==========
+
+ Given operation: ⊕
+  ▪ Associative.
+
+ The partial results are also computed.
+  ▪ Comparison: What „Reduce” is all about is the end result.
+    But!
+
+========== 26. oldal ==========
+
+Applications
+     A step of Radix sort.
+     Variable width image filtering.
+     Stream processing.
+
+Read:
+ Blelloch, Guy E. 1990. "Prefix Sums and Their Applications." Technical
+  Report CMU-CS-90-190, School of Computer Science, Carnegie Mellon
+  University.
+ http://people.inf.elte.hu/hz/parh/parhprg.html
+
+========== 27. oldal ==========
+
+Implementation
+ ▪ Naive: not „work-efficient”: O(n log2 n)
+ ▪ Efficient:
+   ▪ balanced trees
+     ▪ Really useful patterin in PP!!!
+     ▪ Here, binary tree.
+   ▪ Work-efficiency: O(n).
+   ▪ The binary tree is not stored, only the principle is used!
+   ▪ Two Steps:
+     ▪ „Up-Sweep” (Reduce pattern)
+     ▪ „Down-Sweep”
+   ▪ Read: Belloch (1990)
+
+========== 28. oldal ==========
+
+       Values:
+Step
+       „get_id”   0   1   2   3   4   5   6
+ 1
+       Values:
+
+Step
+ 2
+       „get_id”       0   1   2   3   4   5
+        Values:
+
+
+Step
+ 3
+       „get_id”               0   1   2   3
+
+       Values:
+
+========== 29. oldal ==========
+
+       Values:    1     2      3      4      5      6      7       8
+Step
+       „get_id”        0      1      2       3      4      5       6
+ 1
+       Values:    1   [1..2] [2..3] [3..4] [4..5] [5..6] [6..7] [7..8]
+
+Step
+ 2
+       „get_id”               0      1       2      3      4      5
+        Values:   1   [1..2] [1..3] [1..4] [2..5] [3..6] [4..7] [5..8]
+
+
+Step
+ 3
+       „get_id”                              0      1       2      3
+
+       Values:    1   [1..2] [1..3] [1..4] [1..5] [1..6] [1..7] [1..8]
+
+========== 30. oldal ==========
+
+       Values:    1     2      3      4      5      6      7       8
+Step
+       „get_id”        0      1      2       3      4      5       6
+ 1
+       Values:    1   [1..2] [2..3] [3..4] [4..5] [5..6] [6..7] [7..8]
+
+Step
+ 2
+       „get_id”               0      1       2      3      4      5
+        Values:   1   [1..2] [1..3] [1..4] [2..5] [3..6] [4..7] [5..8]
+
+
+Step
+ 3
+       „get_id”                              0      1       2      3
+
+       Values:    1   [1..2] [1..3] [1..4] [1..5] [1..6] [1..7] [1..8]
+
+========== 31. oldal ==========
+
+ Two steps:
+ ▪ Up-Sweep
+ ▪ Down-Sweep
+
+ Up-Sweep
+ ▪ Associative! „Reduce”.
+
+ Down-Sweep
+ ▪ Look at the next slides!
+
+========== 32. oldal ==========
+
+       Values:    1     2      3      4      5      6      7       8
+Step                                                               6
+       „get_id”        0      1      2       3      4      5
+ 1
+       Values:    1   [1..2] [2..3] [3..4] [4..5] [5..6] [6..7] [7..8]
+
+Step
+ 2
+       „get_id”               0      1       2      3      4      5
+        Values:   1   [1..2] [1..3] [1..4] [2..5] [3..6] [4..7] [5..8]
+
+
+Step
+ 3
+       „get_id”                              0      1       2      3
+
+       Values:    1   [1..2] [1..3] [1..4] [1..5] [1..6] [1..7] [1..8]
+
+========== 33. oldal ==========
+
+       Values:    1        2   3     4      5     6      7     8
+Step                   0            1            2             3
+       „get_id”
+ 1
+       Values:    1   [1..2]   3   [3..4]   5   [5..6]   7   [7..8]
+
+Step
+ 2
+       „get_id”                     0                          1
+        Values:   1   [1..2]   3   [1..4]   5   [5..6]   7   [5..8]
+
+
+Step
+ 3
+       „get_id”                                                0
+
+       Values:    1   [1..2]   3   [1..4]   5   [5..6]   7   [1..8]
+
+========== 34. oldal ==========
+
+       Values:    1        2   3     4      5     6      7     8
+Step                   0            1            2             3
+       „get_id”
+ 1
+       Values:    1   [1..2]   3   [3..4]   5   [5..6]   7   [7..8]
+
+Step
+ 2
+       „get_id”                     0                          1
+        Values:   1   [1..2]   3   [1..4]   5   [5..6]   7   [5..8]
+
+
+Step
+ 3
+       „get_id”                                                0
+
+       Values:    1   [1..2]   3   [1..4]   5   [5..6]   7   [1..8]
+
+========== 35. oldal ==========
+
+       Values:    1   [1..2]   3    [1..4]   5    [5..6]   7    [1..8]
+Step
+ 1
+       „get_id”                                     0
+       Values:    1   [1..2]   3    [1..4]   5    [1..6]   7    [1..8]
+
+
+Step
+ 2     „get_id”                0             1              2
+       Values:    1   [1..2] [1..3] [1..4] [1..5] [1..6] [1..7] [1..8]

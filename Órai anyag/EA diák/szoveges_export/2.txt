@@ -1,0 +1,829 @@
+========== 1. oldal ==========
+
+                              Chapter 2.
+                                         Hardware
+
+
+                  Grafikus Processzorok Tudományos Célú Programozása
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 2. oldal ==========
+
+ The history of computers
+ http://retronom.hu/files/images/IMG_0208-1.preview.jpg
+
+
+
+
+                                                          http://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/DSCN1739-thomson-tide-machine.jpg/514px-DSCN1739-thomson-tide-machine.jpg
+
+
+
+
+• Mechanical "computers":                                                                                                                                                                      File:BabbageDifferenceEngine.jpg
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 3. oldal ==========
+
+The history of computers
+
+
+Mechanical "computers":
+multiple, parametric solutions to a single target task
+• Prediction of periodic phenomena
+  (astronomy, tides)
+• Arithmetic, polynomial operations, harmonic series
+• Later: solving differential equations
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 4. oldal ==========
+
+The history of computers
+• Electro-mechanical
+  analog devices:
+
+  modeling of
+  large dynamic systems,
+  military applications…
+
+  Network analyzers
+  Z1, Z3
+
+  encryption:
+  ENIGMA - Bombe
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 5. oldal ==========
+
+ The history of computers
+• First programmable computers:
+  Colossus
+  ENIAC
+  EDVAC
+
+
+
+
+     Technology: vacuum tubes
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 6. oldal ==========
+
+The history of computers
+
+
+• The Transistor (1947):
+
+ Cheap,
+ mass-producible,
+ reliable and
+ flexible
+
+                                         First transistor-based
+                                         computers
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 7. oldal ==========
+
+The history of computers
+
+The transistor is a current controlled
+switch, controlling again electric current
+                                         undefined
+
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 8. oldal ==========
+
+The history of computers
+                                                       undefined
+
+
+
+
+ We can build many things out of transistors,
+ but the two most important ones are:
+
+                                                  1 bit DRAM cell
+ - memory, storing information
+
+
+
+                                2GB DRAM module
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 9. oldal ==========
+
+The history of computers
+
+We can build many things out of transistors, but
+the two most important ones are:
+
+                                         1 bit adder from 9 transistors (video)
+- memory, storing information
+
+- arithmetic logical unit (ALU),
+  that transforms information
+  (performs operations)
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 10. oldal ==========
+
+ The history of computers
+• Addition with transistors:
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 11. oldal ==========
+
+The history of computers
+
+• Register:
+  a circuit storing a sequence of bits, which is also accessible to other
+  components. Characteristic: how many bits are there (width)
+• Bus:
+  a connection through which bit sequences are made available between
+  components. Types: serial / parallel
+• Multiplexing: if a resource is limited, several ways of use may have to
+  share it:
+  e.g. two buses on one line, e.g.: with time sharing
+• Clock signal: synchronization signal so that the various circuit parts
+  work in concert
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 12. oldal ==========
+
+             The history of computers
+             A tranzisztorok kapcsolása nem végtelenül gyors:
+LIV curves
+
+
+
+
+             Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 13. oldal ==========
+
+The history of computers
+Amíg a tranzisztor egy kapcsolás után nem érte el a “stabil”
+állapotát, addig nincs készen, a számolás eredménye még nem
+olvasható ki megbízhatóan.
+
+A mikroelektronikában a komponensek működését egy ismétlődő
+órajelhez igazítjuk, amely valamilyen rövid T időnként ki-be
+kapcsol. A leggyorsabb működés, amit elérhetünk, az a legkisebb
+T, ami alatt minden alkatrész eléri a “stabil” állapotát.
+
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 14. oldal ==========
+
+The history of computers
+Általában az órajelet nem a periódus idejével,
+                                         1
+hanem a frekvenciájával jellemezzük 𝑓 =
+                                         𝑇
+                                               1 Hz, ha 𝑇 = 1
+és Hz (Hertz) egységekben mérjük.              másodpercenként kapcsolunk
+                                                    ki-be.
+
+                                                    A mai processzorok GHz-es
+                                                    frekvenciákkal üzemelnek:
+                                                    1 GHz = 1 milliárd kapcsolás
+                                                    másodpercenként,
+                                                    másként: az eltelő idő 𝑇 = 1
+                                                    nanoszekundum.
+
+                                                    Ennyi idő alatt a fény kb. 30
+                                                    cm-t tesz meg, az elektromos
+                                                    jel kb. 20 cm-t.
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 15. oldal ==========
+
+ The history of computers
+• Integrated circuit
+
+
+
+
+                                          Production technology:
+
+                                          Photolithography
+
+                                          Characteristic:
+                                          feature size or width
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 16. oldal ==========
+
+The history of microprocessors
+
+
+
+
+    • Simple 4-bit ALU
+      (Arithmetic Logic Unit): 74181
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 17. oldal ==========
+
+ The history of microprocessors
+• A simple ALU
+ (Arithmetic Logic Unit): 74181
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 18. oldal ==========
+
+ The history of microprocessors
+• Instruction:
+  elementary operation that the integrated circuit receives as input
+• Micro-op:
+  most of the instructions still have to be broken into parts after that, these
+  are the micro-ops .
+  E.g.: addressing, indirect addressing, multiple arguments, etc.
+• Address:
+  identifier, based on which one of the values stored in the memory can be
+  selected.
+• Indirect addressing:
+  the address is not a fixed number in the code,
+  but a value to be read from a register.
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 19. oldal ==========
+
+ The history of microprocessors
+• One of the first microprocessors:
+ Intel 4004 ($60, 1971) ca. 2300 transistors
+
+• 4/8 bit operation
+• width
+• Clock signal: 740 kHz
+• 50,000-100,000 instructions / sec
+• It could address 640 bytes
+• A very simple set of instructions
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 20. oldal ==========
+
+ The history of microprocessors
+• One of the first microprocessors:
+  Intel 4004 ($60, 1971)
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 21. oldal ==========
+
+ The history of microprocessors
+
+• Program counter / Instruction pointer:
+ A special register that marks the current execution location in the program
+ code
+• Stack:
+ Special memory used to store the arguments of function calls and the return
+ address
+• Flags:
+ Bits storing special states,
+ which are implicit inputs to some instructions.
+ E.g.: Eq flag, compare, conditional jump
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 22. oldal ==========
+
+ The history of microprocessors
+• Instruction set
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 23. oldal ==========
+
+ The history of microprocessors
+• More recent microprocessors:
+  1972: 8008 – true 8-bit operation
+         8008
+
+
+
+
+  1974: 4040 – Interrupts
+         4040
+
+
+
+
+  1974: 8080 – first x86 processor,
+         8080
+
+
+
+
+               2MHz, 6 𝜇𝑚, 6000 transistors,
+               8/16 bit operation, $3-4
+  1976: 8086 – 10MHz, 3 𝜇𝑚, function call
+         8086
+
+
+
+
+               (push, ret), prefetch,
+               floating-point co-processor 8087,
+                                                           8087
+
+
+
+
+               instructions here.
+                                   here
+
+
+
+
+  1982: 80186 – 25 MHz, but more efficient
+         80186
+
+
+
+
+               instructions
+ 1982: 80286 – 25 MHz, better address
+         80286
+
+
+
+
+                 decoding, protected mode, multitasking
+                                          protected mode
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 24. oldal ==========
+
+ The history of microprocessors
+• Interrupt:
+ As a result of a special, time-critical external signal, the current program is
+ interrupted and another short program is run to receive the signal, then return
+• Segmented memory:
+ The memory can only be addressed in chunks, with a pair of registers, sometimes
+ with implicit operations
+• Linear memory:
+ Continuous addressing by a single number
+• Prefetch:
+ When the processor is faster than the memory, it is advisable to load the
+ instructions and data in advance
+• Cache:
+ Smaller storage for instructions and data loaded from the main memory,
+ which the processor can access faster
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 25. oldal ==========
+
+ The history of microprocessors
+
+• Real mode:
+ The running program has access to everything: memory, I/O, peripherals,
+ etc.
+
+• Protected mode:
+ Protection functions (rings), privileged instructions (I/O), restriction of
+ direct hw access, data exec, BIOS protection,
+ Multitask support, etc...
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 26. oldal ==========
+
+ The history of microprocessors
+• Pipeline: The "conveyor belt" for
+  executing instructions
+
+ Latency:
+ How long it takes for the
+ instruction to pass through the
+ pipeline
+
+ Throughput:
+ How many instructions / steps
+ can the assembly line perform at
+ once
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 27. oldal ==========
+
+ The history of microprocessors
+
+
+1986: 80386 – 40 MHz 1 𝜇𝑚, 32 bits, multiple number types, paging,
+      80386
+
+
+
+
+              8086 virtualization, linear memory model
+                                          linear memory model
+
+
+
+
+1989: 80486 – 150 MHz 0.6 𝜇𝑚, integrated FPU, unified caching,
+      80486
+
+
+
+
+               first atomic instruction (CMPXCHG)
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 28. oldal ==========
+
+ The history of microprocessors
+• Virtualization:
+ The running programs see as if
+ they were running on another hardware or software (OS).
+
+
+• Atomic instruction: (more on that later)
+ An elementary instruction that is guaranteed not to be
+ interrupted by another thread. Some synchronization and
+ access control tasks between threads can be implemented
+ through them.
+
+
+• Unified cache:
+ Both instructions and data must be read in advance and
+ should be stored as close to the processor as possible.
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 29. oldal ==========
+
+ The history of microprocessors
+1993: Pentium P5 - Super scalar architecture,
+Branch prediction , many instructions are much faster,
+higher bus bandwidth, MMX
+UV pipeline: two of some instructions can execute
+at the same time
+
+1995: Pentium P6 - speculative executiion,
+out-of-order exec., Physical Address Extension
+   • Pentium Pro: conditional move
+   • Pentium III: SSE
+
+2000 : NetBurst – Pentium 4, 20 (!) element pipeline,
+executive trace cache , hyper-threading , multiple
+cores, SSE2, SSE3, SSSE3 (FMA), hardware
+virtualization , 64 bit
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 30. oldal ==========
+
+ The history of microprocessors
+• Superscalar architecture :
+ Different types of operations are sent
+ to different processors, and this
+ enables them to be executed
+ simultaneously
+
+ instruction-level parallelism
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 31. oldal ==========
+
+ The history of microprocessors
+                                                               http://www.arstechnica.com/cpu/1q00/g4vsk7/figure3.gif
+
+
+
+
+• Branch prediction :
+ What should the processor load in the fetch step if there
+ is a branch in the program? The Branch Predictor tries to
+ figure out which branch will be taken, if it is wrong, then
+ in the worst case the whole pipeline has to be emptied!
+
+
+• Speculative execution :
+ Rather, they perform several operations in advance,
+ which may not be necessary, just so that there are fewer
+ problems with branching
+
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 32. oldal ==========
+
+ The history of microprocessors
+• Out-of-order execution:
+ Processes instructions that can be executed based on the currently
+ available data, possibly deviating from the original order of instructions,
+ if this does not cause a change in the final observable result
+• Hyper-Threading:
+  Each physical processor appears and receives
+  instructions as two logical processors, so SuperScalar processors can get
+  multiple jobs and be faster overall. Many pros and cons…
+• Translation look aside buffer:
+  Due to increasing virtualizations, the addresses have to be transformed
+  more and more often. One of the reasons for cache misses is if the data is
+  in the cache, but the address is not!
+  TLB helps to solve this problem: it caches the decoded addresses
+  in a hash-based database
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 33. oldal ==========
+
+ The history of microprocessors
+
+• 2006: Intel Core – lower power consumption, macro-op fusion, SSE4
+• 2007: Penryn - SSE4.1
+• 2008: Nehalem - SSE4.2, integrated PCI-E, DMI controllers,
+                    two-level branch prediction
+• 2010: Westmere - AES encryption
+• 2011: Sandy Bridge – AVX, hw video decoding, shared L3 cache
+                         with the integrated graphics processor,
+  2011: Ivy Bridge – tri-gate transistors,
+                     Trusted Execution Technology,
+                     hardware random number generator
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 34. oldal ==========
+
+ The history of microprocessors
+• 2013: Haswell – AVX2, FMA3,
+                  Transactional Synchronization Extensions
+
+• 2014: Broadwell – ADX (arbitrary precision integer arithmetic helpers)
+
+• 2015: Skylake – AVX-512, SHA encryption, memory protection,
+                  acceleration of more and more video formats and
+                  encryption, optimization of instructions and
+                  memory accesses
+
+
+                                                         Pipeline lengths
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 35. oldal ==========
+
+ The history of microprocessors
+• 2017: Kaby Lake, Coffee Lake – 14 nm update,
+                                 the latter already has 6-cores
+
+• 2018-19: Cannon Lake, Ice Lake – 10 nm,
+                                      First consumer CPU with AVX-512
+                                      AVX extension:
+                                      FMA also on integer values
+                                      acceleration of SHA ops
+• 2020: Cooper Lake 14 nm, bfloat16 instructions
+• 2023: Sapphire Rapids – 7nm, more FP16 instructions, transactional
+                          memory, advanced matrix extensions
+                          (FP/BF16, INT8)
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 36. oldal ==========
+
+  The history of microprocessors
+Intel Kaby Lake processor
+        structure
+
+
+
+
+  Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 37. oldal ==========
+
+  The history of microprocessors
+Intel Kaby Lake processor
+        structure
+
+
+
+
+  Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 38. oldal ==========
+
+The history of microprocessors
+                      CDN media
+
+
+
+
+AMD Zen3
+
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 39. oldal ==========
+
+       The history of microprocessors
+       AMD Zen3, belenagyítva 1 mag környezetébe:
+CDN media
+
+
+
+
+       Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 40. oldal ==========
+
+Speculative Execution Vulnerabilities
+• At the beginning of 2018, it became
+  public that several very serious
+  vulnerabilities were found in processors
+
+• The spectre and meltdown vulnerabilities
+  give user programs access to hardware-
+  protected data
+
+• Since these are problems at the hardware
+  design level, they can only be defended
+  against in software, with expensive
+  memory indirections
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 41. oldal ==========
+
+High Bandwidth Memory
+In the old days, transistors were
+expensive and wires were almost free
+
+Today, the design of transistors is
+cheap, but the wiring is becoming
+more and more expensive because it
+takes up more and more space
+
+Solution: construction in 3D!
+
+HBM - High Bandwidth Memory
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 42. oldal ==========
+
+                      Trends
+                      • Nem csak a processzornak vannak azonban limitációi,
+                        hanem a memóriának is, ráadásul ezek nem is egyformák, sőt…
+PU versus bus speed
+
+
+
+
+                      Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 43. oldal ==========
+
+Trends
+Data access (memory, network) is getting slower compared to how fast the
+processor can perform the operations
+
+                                                               These are all
+                                                               ratios,
+                                                               ideally they
+                                                               should be
+                                                               around 1
+
+
+
+
+                                                                  Source:
+                                                                  U. Texas
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 44. oldal ==========
+
+Trends
+Why are vector instructions important in hardware?
+Because they provide the biggest part of the performance!
+
+
+
+
+                                                            Source:
+                                                            U. Texas
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 45. oldal ==========
+
+Why are complex electronics expensive?
+Semiconductor production is a highly statistical process,
+it is difficult to solve the chemical treatment evenly and
+homogeneously with ever smaller sizes, point errors or assembly
+errors are frequent
+
+
+
+
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 46. oldal ==========
+
+Why are complex electronics expensive?
+• Semiconductor production is a highly statistical process,
+  it is difficult to solve the chemical treatment evenly and
+  homogeneously with ever smaller sizes, point errors or
+  assembly errors are frequent
+
+• Therefore, many manufactured processors are completely
+  defective, or some sub-components are defective, especially
+  when a new manufacturing process (e.g. smaller feature
+  width) is introduced.
+
+• The yield rate (well-functioning / total) can drop to as much
+  as 30%. The imperfect but functional pieces are usually sold in
+  the cheaper price categories.
+Dániel Berényi – Máté Ferenc Nagy-Egri
+
+========== 47. oldal ==========
+
+ The history of microprocessors
+Summary:
+• Modern CPUs try to execute the programs we write on a very complicated
+  assembly line.
+
+• They try to figure out the branches, what data is needed next, what can be
+  executed simultaneously, etc.
+
+• All this leads to very complex design challenges, but this is what you need
+  to run an operating system and many programs at the same time!
+
+• All this backwards compatible going back several decades...
+
+
+
+ Dániel Berényi – Máté Ferenc Nagy-Egri

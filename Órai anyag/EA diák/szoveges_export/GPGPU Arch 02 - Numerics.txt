@@ -1,29 +1,49 @@
+========== 1. oldal ==========
+
 GPGPU - architectures
                      02
      Gábor Valasek (valasek@inf.elte.hu)
-Implementation
-IEEE 754-1985
+
+========== 2. oldal ==========
+
+Implementation
+
+========== 3. oldal ==========
+
+IEEE 754-1985
 ●   32 and 64 bit formats with radix 2 (754-2008 calls these binary32 and
     binary64)
 ●   Both of these formats have extended variants
-IEEE 754-1985
+
+========== 4. oldal ==========
+
+IEEE 754-1985
 ●   32 and 64 bit formats with radix 2 (754-2008 calls these binary32 and
     binary64)
                                                        Mind the +1-s due to
 ●   Both of these formats have extended variants         the implicit 1 bit
-IEEE 754-1985
+
+========== 5. oldal ==========
+
+IEEE 754-1985
 ●   Rounding modes:
      ○   Round to {minus infinity, plus infinity, zero, nearest}
      ○   Round to nearest has a tie-breaker such that the nearest even number should be returned (it
          is often called round-to-nearest-even)
-IEEE 754-1985
+
+========== 6. oldal ==========
+
+IEEE 754-1985
 ●   Initially, rounding direction was meant to be a global state
     (usually, modern CPUs use per micro-op attributes instead)
 ●   Some methods switch between them often (e.g. interval arithmetics)
 ●   However, in pipelined systems this incurs an extra cost: the fp pipelines need
     to be flushed before altering the rounding
 ●   These may be circumvented by some useful identities
-IEEE 754-1985
+
+========== 7. oldal ==========
+
+IEEE 754-1985
 ●   Operations:
      ○   The results of the following operations have to be correctly rounded: +, -, *, /, sqrt
      ○   Correctly rounded means wrt. the floating point representation of the exact result
@@ -31,7 +51,10 @@ GPGPU - architectures
 ●   Floating point exceptions: invalid, division by zero, overflow, underflow,
     inexact
      ○   Either calling a trap or setting a status flag
-Floating point numbers VS real numbers
+
+========== 8. oldal ==========
+
+Floating point numbers VS real numbers
 ●   + and * are commutative:
          fl(a + b) = fl(b + a),
          fl(a*b) = fl(b*a)
@@ -41,10 +64,16 @@ GPGPU - architectures
          fl(a * fl(b + c)) != fl(fl(a*b) + fl(a*c))
 ●   0.0 * x != 0.0
 ●   fma(a, b, c) != fl(fl(a*b) + c)
-IEEE 854-1987
+
+========== 9. oldal ==========
+
+IEEE 854-1987
 ●   Radix-independent formulations
 ●   Various ‘hotfixes’
-IEEE 754-2008
+
+========== 10. oldal ==========
+
+IEEE 754-2008
 ●   Merged the two previous standards and also incorporated two decades worth
     of hardware evolution
 ●   Algorithmic and theoretical improvements made certain prescribed precision
@@ -54,24 +83,36 @@ GPGPU - architectures
          where fl(x) is the floating point representation of the real number x
      ○   This single instruction makes writing robust code much easier
 ●   Also added a lot more (quadruple types, etc.)
-Exact operations - subtraction
+
+========== 11. oldal ==========
+
+Exact operations - subtraction
 ●   We state the following results on radix 2 floats, however, most of them hold
     for more or arbitrary radices
 ●   Sterbenz lemma: let x, y be nonnegative finite floating-point numbers such
     that           , then x - y is exact with any rounding mode.
-Exact operations - subtraction
+
+========== 12. oldal ==========
+
+Exact operations - subtraction
 ●   We state the following results on radix 2 floats, however, most of them hold
     for more or arbitrary radices
 ●   Sterbenz lemma: let x, y be nonnegative finite floating-point numbers such
     that           , then x - y is exact with any rounding mode.
 ●   Consider the following (exact result is 0.6000000015)
-Exact operations - subtraction
+
+========== 13. oldal ==========
+
+Exact operations - subtraction
 ●   We state the following results on radix 2 floats, however, most of them hold
     for more or arbitrary radices
 ●   Sterbenz lemma: let x, y be nonnegative finite floating-point numbers such
     that           , then x - y is exact with any rounding mode.
 ●   Consider the following (exact result is 0.6000000015)
-Errors
+
+========== 14. oldal ==========
+
+Errors
 ●   Most of those who have learnt about ‘error’ heard them in the context of
     numerical analysis (‘nummód’ in ELTE lingo)
 ●   The main concern there is the inherently approximative nature of floating point
@@ -81,7 +122,10 @@ GPGPU - architectures
     simple means
 ●   The previous floating point computation is exact but it magnified the inherent
     error in the representation of 1/10 in binary floating point
-Exact operations - products
+
+========== 15. oldal ==========
+
+Exact operations - products
 If x and y are such that
 
 
@@ -89,16 +133,64 @@ If x and y are such that
 
 and kx + ky < p (i.e. 23 and 53 for binary32 and binary64) holds, then x*y is exact,
 i.e. fl(x*y) = x*y.
-Exact operations - sum of two numbers
+
+========== 16. oldal ==========
+
+Exact operations - sum of two numbers
 Theorem. Assuming that the exponent of a is larger than or equal to that of b and
 RN(a+b) is a finite floating-point number, the following algorithm computes s, t
 such that a + b = s + t, where s is the closest floating-point number to a+b:
-Exact operations - sum of two numbers
+
+========== 17. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 18. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 19. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 20. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 21. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 22. oldal ==========
+
+Exact operations - sum of two numbers
 If we cannot afford ordering the two arguments, the following algorithm gives the
 exact result for the sum of two floating-point numbers:
-Exact operations - product of two numbers
+
+========== 23. oldal ==========
+
+Exact operations - product of two numbers
 The following algorithm returns r1, r2 such that x1 * x2 = r1 + r2
-Exact operations - beyond the basics
+
+========== 24. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 25. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 26. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 27. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 28. oldal ==========
+
+Exact operations - beyond the basics
 ●   The general tactic is to bring the quantity we want to compute and the input
     closer to each other, then FMA the result to get a compensation term
 ●   There are non-FMA formulations but more cumbersome
@@ -106,7 +198,10 @@ The following algorithm returns r1, r2 such that x1 * x2 = r1 + r2
     utilize FMA
 ●   But none of these work if the programming language and/or the compiler does
     non IEEE compliant optimizations
-Number conversions
+
+========== 29. oldal ==========
+
+Number conversions
 
 
    src/dst     int32_t         float               double
@@ -116,7 +211,10 @@ The following algorithm returns r1, r2 such that x1 * x2 = r1 + r2
    float       round-to-zero   exact               exact
 
    double      round-to-zero   rounding/overflow   exact
-Example - 2x2 determinants
+
+========== 30. oldal ==========
+
+Example - 2x2 determinants
 ●   Theoretically, simple: a*b - c*d
 ●   Consider the case of
 ●   In binary32, the result is -128.0f
@@ -128,7 +226,10 @@ inline float DifferenceOfProducts(float a, float b, float c, float d) {
     float dop = std::fma(a, b, -cd);
     return dop + err;
 }
-Example - 2x2 determinants
+
+========== 31. oldal ==========
+
+Example - 2x2 determinants
 ●   Theoretically, simple: a*b - c*d
 ●   Consider the case of
 ●   In binary32, the result is -128.0f
@@ -141,7 +242,10 @@ inline float DifferenceOfProducts(float a, float b, float c, float d) {
                                            zero! Algebraically, it would have to be 0.
     return dop + err;
 }
-FMA in MSVC - in practice
+
+========== 32. oldal ==========
+
+FMA in MSVC - in practice
 ●   Simply using std::fma achieves no performance gains - if you don’t set up
     your project properly, you will end up with extremely expensive calls to a
     software FMA implementation
@@ -149,24 +253,42 @@ inline float DifferenceOfProducts(float a, float b, float c, float d) {
      ○   use optimizations (/O2)
      ○   set architecture to AVX2 (/arch:AVX2)
 ●   Test it here: https://godbolt.org/z/qz5b3rfT1
-Floating-point execution units
+
+========== 33. oldal ==========
+
+Floating-point execution units
 x87:
 
 ●      8 pieces of 80 bit extended double precision registers
 ●      Internally, executes operations on 80 bit extended double precision
-Floating-point execution units
+
+========== 34. oldal ==========
+
+Floating-point execution units
 ●   SSE: fully IEEE 754-1985
 ●   AVX: fully IEEE 754-2008
 ●   The price of doubles over floats manifests in execution throughput as well, not
     just in memory bandwidth
-Floats and languages: in practice
-Beware fast math
+
+========== 35. oldal ==========
+
+Floats and languages: in practice
+
+========== 36. oldal ==========
+
+Beware fast math
 ●   It turns on multiple things: https://simonbyrne.github.io/notes/fastmath/
 ●   GCC with -O1 and -ffast-math
-Beware fast math
+
+========== 37. oldal ==========
+
+Beware fast math
 ●   It turns on multiple things: https://simonbyrne.github.io/notes/fastmath/
 ●   GCC with -O1 and without -ffast-math
-What fast-math really does (in GCC)
+
+========== 38. oldal ==========
+
+What fast-math really does (in GCC)
 It toggles the following:
 -fno-math-errno,
 -funsafe-math-optimizations:
@@ -179,7 +301,10 @@ It toggles the following:
 -fno-signaling-nans,
 -fcx-limited-range
 -fexcess-precision=fast
-What fast-math really does (in GCC)
+
+========== 39. oldal ==========
+
+What fast-math really does (in GCC)
 It toggles the following:
 -fno-math-errno,
 -funsafe-math-optimizations:
@@ -192,7 +317,10 @@ It toggles the following:
 -fno-signaling-nans,           some luck with fiddling with the exponents and
 -fcx-limited-range             mantissa bits.
 -fexcess-precision=fast
-What fast-math really does (in GCC)
+
+========== 40. oldal ==========
+
+What fast-math really does (in GCC)
 It toggles the following:
 -fno-math-errno,
 -funsafe-math-optimizations:
@@ -207,12 +335,18 @@ It toggles the following:
 -fcx-limited-range
 -fexcess-precision=fast        Also, this will make your life harder when you
                                want to implement compensated sums!
-What fast-math really does (in GCC)
+
+========== 41. oldal ==========
+
+What fast-math really does (in GCC)
 ●   It also sets the flush-denormals-to-zero behaviour
 ●   Unfortunately, you do need denormals for Sterbenz lemma to work
 ●   If you have a (very niche) library that relies on it, you are running the risk of
     causing subtle bugs in it if it is running on thread
-Math modes in MSVC
+
+========== 42. oldal ==========
+
+Math modes in MSVC
 ●   Floating point mode docs:
     https://learn.microsoft.com/en-us/cpp/build/reference/fp-specify-floating-point-
     behavior?view=msvc-170
@@ -224,12 +358,18 @@ It toggles the following:
          exceptions, etc. The former can be also achieved by turning fp:except on.
      ○   Fast: similar to fast math on GCC.
 ●   Contract: allows the compiler to inject FMAs for precise mode.
-Floating point number tricks
+
+========== 43. oldal ==========
+
+Floating point number tricks
 ●   Be NaN-defensive: if your condition involves floating point comparisons, be
     prepared that NaNs will take the false branch (unless x != x is the condition):
     return (val != 0.0f ? 1.0f / val : 1.0f);
 ●   Mind contracted expressions:
-Numerical disasters
+
+========== 44. oldal ==========
+
+Numerical disasters
 ●   The Patriot Incident:
      ○   February 25, 1991 - a Patriot battery failed to neutralize an incoming Scud missile, resulting in
          the death of 28 soldiers and the injury of 100
@@ -240,21 +380,62 @@ It toggles the following:
            ■ A Scud missile travels at about 1600-1800 meters per second
      ○   The situation was made worse by partial numerical improvements - always roll out full updates
 ●   More: https://www.iro.umontreal.ca/~mignotte/IFT2425/Disasters.html
-Formalism
-Formalism
+
+========== 45. oldal ==========
+
+Formalism
+
+========== 46. oldal ==========
+
+Formalism
 ●   The set of floating point numbers is the finite set
 ●   Rounding is denoted as
 ●   The maximum of the rounding error is the unit roundoff, often denoted by u
-Floating point model
-Floating point model
-Floating point model - example
-Higham compression
-Floating point model - example cont’d
-Floating point model - example cont’d
-Useful lemmas
-The Four Lerps
-The Four Lerps
-The Four Lerps
-The Four Lerps
-The Four Lerps
-
+
+========== 47. oldal ==========
+
+Floating point model
+
+========== 48. oldal ==========
+
+Floating point model
+
+========== 49. oldal ==========
+
+Floating point model - example
+
+========== 50. oldal ==========
+
+Higham compression
+
+========== 51. oldal ==========
+
+Floating point model - example cont’d
+
+========== 52. oldal ==========
+
+Floating point model - example cont’d
+
+========== 53. oldal ==========
+
+Useful lemmas
+
+========== 54. oldal ==========
+
+The Four Lerps
+
+========== 55. oldal ==========
+
+The Four Lerps
+
+========== 56. oldal ==========
+
+The Four Lerps
+
+========== 57. oldal ==========
+
+The Four Lerps
+
+========== 58. oldal ==========
+
+The Four Lerps

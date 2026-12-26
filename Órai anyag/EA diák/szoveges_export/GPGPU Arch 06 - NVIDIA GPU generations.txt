@@ -1,31 +1,60 @@
+========== 1. oldal ==========
+
           GPGPU
                 06
         NVIDIA case study
 Gábor Valasek (valasek@inf.elte.hu)
-GeForce 7800 (2006)
-GeForce 7800
+
+========== 2. oldal ==========
+
+GeForce 7800 (2006)
+
+========== 3. oldal ==========
+
+GeForce 7800
 ●   Impossible to maximize throughput with such a rigid architecture: you can’t
     keep vertex and fragment shading units busy all the time
 ●   As a result, many bottlenecks in the pipeline (single triangle covering entire
     screen VS extremely detailed geometry far away)
 ●   So NVIDIA decided to unify their processor architectures
-Tesla
-GeForce 8800 (2008 - Tesla)
-GeForce 8800
+
+========== 4. oldal ==========
+
+Tesla
+
+========== 5. oldal ==========
+
+GeForce 8800 (2008 - Tesla)
+
+========== 6. oldal ==========
+
+GeForce 8800
 
 
 processing
 element
-GeForce 8800
+
+========== 7. oldal ==========
+
+GeForce 8800
 
 
 
 
   shader
   core
-GeForce 8800
-GeForce 8800
-GeForce 8800
+
+========== 8. oldal ==========
+
+GeForce 8800
+
+========== 9. oldal ==========
+
+GeForce 8800
+
+========== 10. oldal ==========
+
+GeForce 8800
 ●   Processing element
      ○   A single processing unit (it can carry out an operation on a piece of data), called streaming
          processor in NV lingo
@@ -39,7 +68,10 @@ element
      ○   (Guess) Coefficients computed offline with the enhanced minmax algorithm
      ○   (Guess) More on these in ‘A High-Performance Area-Efficient Multifunction Interpolator’ by
          Oberman and Siu: https://ieeexplore.ieee.org/document/1467649
-A multifunction interpolator unit
+
+========== 11. oldal ==========
+
+A multifunction interpolator unit
 
 
 
@@ -52,8 +84,14 @@ element
     index the LUT of
                             coefficients, in that order.
       coefficients.
-http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.94.4275&rep=rep1&type=pdf
-GeForce 8800
+
+========== 12. oldal ==========
+
+http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.94.4275&rep=rep1&type=pdf
+
+========== 13. oldal ==========
+
+GeForce 8800
 ●   Shader core (TPC)
      ○   Contains 16 processing elements decomposed into two 8-8 groups called SMs
      ○   Each SM manages a pool of 24 thread groups, or warps in NV lingo
@@ -65,8 +103,14 @@ element
     https://www.cs.cmu.edu/afs/cs/academic/class/15869-f11/www/readings/lindh
     olm08_tesla.pdf
 ●   CUDA is introduced
-Fermi
-NVIDIA GF100 - Fermi (2009)
+
+========== 14. oldal ==========
+
+Fermi
+
+========== 15. oldal ==========
+
+NVIDIA GF100 - Fermi (2009)
 ●   NVIDIA carried on with the unified architecture in this 2009 series too
 ●   That is, unified stream processors switch between vertex and fragment
     shading tasks, depending on workload needs
@@ -75,7 +119,10 @@ element
      ○   New challenge on the graphics side is the support for tessellation shaders (potentially
          extremely large data amplification)
 ●   The focus with Fermi was on accelerating graphics applications
-Fermi architecture
+
+========== 16. oldal ==========
+
+Fermi architecture
 ●   Main elements:
      ○   GPC (Graphics Processing Cluster): a scalable unit of graphics processing units
      ○   SM (Streaming Multiprocessor): a unit of 32 streamprocessors (“GPU core” is now CUDA
@@ -86,12 +133,24 @@ element
      ○   Each GPC contains 4 SMs (16 SMs in total in GF100)
      ○   6 memory controllers
 ●   Uses PCIe for accelerated CPU-GPU transfer speeds
-CUDA core
+
+========== 17. oldal ==========
+
+CUDA core
 ●   FP: IEEE 754-2008, FMA
 ●   INT: bool, shift, move, ...
-FMA
-SM
-SM
+
+========== 18. oldal ==========
+
+FMA
+
+========== 19. oldal ==========
+
+SM
+
+========== 20. oldal ==========
+
+SM
 ●   32 CUDA cores
 ●   4 special function units:
      ○   For evaluating transcendental functions (trig, inv trig, logs, length, rcp, etc.)
@@ -105,13 +164,22 @@ element
      ○   16 CUDA cores, or
      ○   16 L/S units, or
      ○   4 SFUs
-SM
+
+========== 21. oldal ==========
+
+SM
 ●   The ‘ALU’ pipelines are called execution blocks, consisting of 16-16 cores
 ●   It takes 2 cycles to execute a single instruction of a warp’s 32 threads for the
     two execution blocks and L/S
 ●   It takes 8 cycles to execute 32 SFU commands
-SM scheduling
-SM
+
+========== 22. oldal ==========
+
+SM scheduling
+
+========== 23. oldal ==========
+
+SM
 ●   Each SM has 4 texture units (TU)
      ○   A TU can fetch 4 texture samples per cycle
      ○   And deliver them filtered
@@ -121,20 +189,36 @@ element
      ○ 16KB L1 + 48KB shared
      ○   48KB L1 + 16KB shared
 ●   In rendering: 16KB L1 + 48KB shared
-L2 cache
+
+========== 24. oldal ==========
+
+L2 cache
 ●   768KB, shared by all SM-s
 ●   Read, write, coherent memory
-PolyMorph Engine
+
+========== 25. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 26. oldal ==========
+
+PolyMorph Engine
 ●   Controls the primitive processing step of the graphics pipeline
 ●   It is itself a 5 stage pipeline
 ●   The resulting primitives are passed to the rasterizer stage
-Raster Engine
+
+========== 27. oldal ==========
+
+Raster Engine
 ●   4 Raster Engine in parallel (1 / GPC)
 ●   3 stage pipeline
 ●   Edge Setup: set up equations for the sides of the triangles
 ●   8 pixel/cycle/Raster Engine
 ●   Hierarchical Z-culling (tile-based)
-●   The graphics API calls originate from your application
+
+========== 28. oldal ==========
+
+●   The graphics API calls originate from your application
     (using gl* commands in OpenGL, etc.)
 ●   These go into a pushbuffer (called command buffer)
 ●   And then comes the fun part:
@@ -142,29 +226,71 @@ element
     ugh-the-graphics-pipeline-2011-index/
       ○ If you are serious about graphics, you SHOULD
           check this site
-CPU
-      GPU
+
+========== 29. oldal ==========
+
+CPU
+
+========== 30. oldal ==========
+
+      GPU
 
 
 
 
 ...
-Communication within the SM
-Communication between
+
+========== 31. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 32. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 33. oldal ==========
+
+Communication within the SM
+
+========== 34. oldal ==========
+
+Communication between
 every GPC’s every SM
-Rendering details
+
+========== 35. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 36. oldal ==========
+
+Rendering details
 https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
-Kepler
-Kepler (2012)
+
+========== 37. oldal ==========
+
+Kepler
+
+========== 38. oldal ==========
+
+Kepler (2012)
 ●   Successor to Fermi (GeForce 680)
 ●   Enhancing performance (especially double precision - HPC to the forefront!)
 ●   Also focus on efficiency (new mantra is “performance per watt”)
-Kepler setup
+
+========== 39. oldal ==========
+
+Kepler setup
 ●   4 GPC
 ●   8 SMX (just how they called SMs in Kepler)
 ●   4 memory controllers
-SMX
-SMX
+
+========== 40. oldal ==========
+
+SMX
+
+========== 41. oldal ==========
+
+SMX
 ●   192 single precision CUDA core, with FMA
 ●   32 SFU
 ●   Core clocks reduced to GPU clock (it was twice previously)
@@ -175,12 +301,33 @@ https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
 ●   A single thread can be as wide as 255 registers
      ○   And these registers could be shuffled between the threads of the warp! Essentially, that’s free
          communication between the warps, bypassing L1
-Memory
+
+========== 42. oldal ==========
+
+Memory
 ●   Configurable 64KB memory per SMX, like in Fermi
 ●   +48KB-s read-only cache
 ●   1536KB L2 cache (shared by all SMX)
-Maxwell
-Maxwell (2014)
+
+========== 43. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 44. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 45. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 46. oldal ==========
+
+Maxwell
+
+========== 47. oldal ==========
+
+Maxwell (2014)
 ●   Focus on efficiency
 ●   Served GeForce 750, 8xx, and GeForce 9xx
 ●   Setup:
@@ -191,8 +338,14 @@ https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
      ○   Memory bus: from 192 bits to 128
      ○   CUDA cores per SMM: 128 (Kepler had 192 per SMX!)
      ○   etc.
-SMM
-SMM
+
+========== 48. oldal ==========
+
+SMM
+
+========== 49. oldal ==========
+
+SMM
 ●   128 CUDA cores
      ○   In units of 32
      ○   Each unit of 32 has its own dedicated scheduler and
@@ -204,15 +357,28 @@ https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
      ○   L1 cache shared with texture cache
      ○   96KB dedicated shared memory
      ○   L2 cache 2048 KB
-SMM
+
+========== 50. oldal ==========
+
+SMM
 ●   4 warp scheduler:
 ●   Each warp scheduler
      ○   Schedules 2 commands per cycle
      ○   Works with its own dedicated 32 CUDA cores
      ○   8 L/S units
      ○   8 SFU units
-Pascal
-Pascal
+
+========== 51. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 52. oldal ==========
+
+Pascal
+
+========== 53. oldal ==========
+
+Pascal
 ●   Full Pascal spec (remember: these are the 1080s)
      ○   6 GPC
      ○   10 Pascal SM per GPC - 60 in total
@@ -224,12 +390,26 @@ https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
      ○   64 CUDA cores
      ○   4 texture units
 ●   That totals to 3840 single precision CUDA cores and 240 (!) texture units
-Pascal (2016)
+
+========== 54. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 55. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 56. oldal ==========
+
+Pascal (2016)
 ●   Increased computation capacity (deep learning craze)
      ○   5.3 TFLOPS FP64 (~double), 10.6 TFLOPS FP32 (~float), 21.2 TFLOPS FP16 (~half)
 ●   NVLink for high bandwidth connectivity
 ●   Modified memory architectures
-Floating point precision
+
+========== 57. oldal ==========
+
+Floating point precision
          Floating Point Bitdepth    Largest value     Smallest value1    Decimal digits of precision
 
 
@@ -246,66 +426,136 @@ https://developer.nvidia.com/content/life-triangle-nvidias-logical-pipeline
 
 
         10-bit Float               6.50 × 104         6.10 × 10-5        1.8
-Pascal
+
+========== 58. oldal ==========
+
+Pascal
 ●   NVLink for high speed GPU-GPU data transfer: 160 GByte/s
-High Bandwidth Memory (HBM)
+
+========== 59. oldal ==========
+
+High Bandwidth Memory (HBM)
 ●   For the workstation Tesla P100-s
 ●   HBM stacked memory layout
 ●   In short, layered layout of memory, each with its own dedicated controller
 ●   HBM2 can stack up to 8 layers
 ●   Even with ECC
 ●   AMD started HBM1 in 2008
-Memory compression
+
+========== 60. oldal ==========
+
+Memory compression
 ●   Try to compress everything you can
 ●   Delta color compression (DCC) for textures:
      ○   Divide pixels into blocks
      ○   Assign a reference color to each block
      ○   Store block pixels by their deviation from reference color
 ●   New modes in Pascal
-Load balancing
+
+========== 61. oldal ==========
+
+Load balancing
 ●   Maxwell: subdivided the cores between compute and graphics before the fact
 ●   Pascal can do some sort of a dynamic load balancing
-Simultaneous Multi-Projection Engine
-Simultaneous Multi-Projection Engine
-Pascal
+
+========== 62. oldal ==========
+
+Simultaneous Multi-Projection Engine
+
+========== 63. oldal ==========
+
+Simultaneous Multi-Projection Engine
+
+========== 64. oldal ==========
+
+Pascal
 ●   A single unified virtual memory space for the CPU and GPU (at least up to
     512 TB)
 ●   Compute preemption on command level (Kepler/Maxwell was
     threadblock-level)
-Volta
-Volta (2017)
+
+========== 65. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 66. oldal ==========
+
+Volta
+
+========== 67. oldal ==========
+
+Volta (2017)
 ●   Primarily for the HPC community (Titan V), not for consumers
 ●   Many goodies, like cooperative groups
 ●   And some incremental dev:
      ○   Modified dispatch (FP32 and INT32 can co-issue)
      ○   L1 cache and shared memory merged
 ●   And there is this new processing unit...
-Volta SM
-Tensor core
-Tensor core
+
+========== 68. oldal ==========
+
+Volta SM
+
+========== 69. oldal ==========
+
+Tensor core
+
+========== 70. oldal ==========
+
+Tensor core
 
 
 
 
               X12 the speed that of Pascal
-Tensor core
+
+========== 71. oldal ==========
+
+Tensor core
 ●   64 FP16/FP32 mixed-precision FMA operations per clock
-New scheduling
-Scheduling before
-Scheduling on Volta
-Scheduling on Volta
-Phasma
+
+========== 72. oldal ==========
+
+New scheduling
+
+========== 73. oldal ==========
+
+Scheduling before
+
+========== 74. oldal ==========
+
+Scheduling on Volta
+
+========== 75. oldal ==========
+
+Scheduling on Volta
+
+========== 76. oldal ==========
+
 Phasma
-Turing
-Turing (2018)
+Phasma
+
+========== 77. oldal ==========
+
+Turing
+
+========== 78. oldal ==========
+
+Turing (2018)
 ●   September 20, 2018: GeForce 2080 RTX
 ●   Real time raytracing engine for consumers
      ○   It’s essentially the equivalent of the polymorph engine for ray tracing
 ●   New shading additions
      ○   VRS, MVR
      ○   Mesh shading
-Turing SM
-Turing SM
+
+========== 79. oldal ==========
+
+Turing SM
+
+========== 80. oldal ==========
+
+Turing SM
 ●   Divided into 4 pipelines, each housing
      ○   16 FP32
      ○   16 INT32
@@ -315,13 +565,38 @@ Phasma
 ●   96 KB L1/shared
      ○   64 KB is “shader RAM” (per SM) when executing graphics works
 ●   L0 instruction cache
-Memory latencies
-A*B + C
-Raytracing
-Raytracing “before”
-Raytracing “now”
-DXR
-Raytracing in practice
+
+========== 81. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 82. oldal ==========
+
+Memory latencies
+
+========== 83. oldal ==========
+
+A*B + C
+
+========== 84. oldal ==========
+
+Raytracing
+
+========== 85. oldal ==========
+
+Raytracing “before”
+
+========== 86. oldal ==========
+
+Raytracing “now”
+
+========== 87. oldal ==========
+
+DXR
+
+========== 88. oldal ==========
+
+Raytracing in practice
 ●   Hybrid solutions to minimize the number of rays
      ○   Low sample counts usually come with extreme noise - denoising to the forefront of research
           ■ https://www.youtube.com/watch?v=5pxnDsFLAuY
@@ -330,18 +605,45 @@ Phasma
           ■ https://www.youtube.com/watch?v=mtdRfl4fmvQ
 ●   Acceleration Structures mean a considerable increase in GPU memory
 ●   Decrease payload sizes as much as you can
-Raytracing in practice
-DXR
-Mesh shader - motivation
-Mesh shaders
-Mesh shaders
+
+========== 89. oldal ==========
+
+Raytracing in practice
+
+========== 90. oldal ==========
+
+DXR
+
+========== 91. oldal ==========
+
+Mesh shader - motivation
+
+========== 92. oldal ==========
+
+Mesh shaders
+
+========== 93. oldal ==========
+
+Mesh shaders
 ●   Task shader: threads in workgroups. Each can launch an arbitrary number
     (including zero) mesh shader workgroups
 ●   Mesh shader: each thread can create primitives.
-Mesh shaders
-Mesh shaders
-Mesh shaders
-Texture space shading
+
+========== 94. oldal ==========
+
+Mesh shaders
+
+========== 95. oldal ==========
+
+Mesh shaders
+
+========== 96. oldal ==========
+
+Mesh shaders
+
+========== 97. oldal ==========
+
+Texture space shading
 ●   Turing feature, only available via extensions (just like mesh shading)
 ●   Store the shaded fragments of a triangle in a separate texture
 ●   Independent of visibility
@@ -349,13 +651,32 @@ Phasma
 ●   Unless we moved around too much
 ●   For certain applications it’s almost a given that we are at least roughly at the
     same place for a frame: VR left and right eyes
-Classic
-Texture space
-Texture space shading
+
+========== 98. oldal ==========
+
+Classic
+
+========== 99. oldal ==========
+
+Texture space
+
+========== 100. oldal ==========
+
+Texture space shading
 ●   https://devblogs.nvidia.com/texture-space-shading/
 ●   https://www.youtube.com/watch?v=Rpy0-q0TyB0
-Ampere
-In numbers
+
+========== 101. oldal ==========
+
+Ampere
+
+========== 102. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 103. oldal ==========
+
+In numbers
 ●   7 GPCs
 ●   Each GPC contains
      ○   6 TPCs
@@ -372,13 +693,22 @@ Phasma
      ○   1 RT Core (2nd gen)
      ○   256 KB register file partitioned into 4 64 KB parts
      ○   128 KB of configurable L1/Shared memory
-In numbers
+
+========== 104. oldal ==========
+
+In numbers
 ●   12 x 32 bit memory controllers (384 bit)
 ●   512 KB L2 cache per controller (6144 KB in total)
 ●   An SM partition can now service 2 FP32 operations (in Turing: it could only
     double issue a float-int operation pair)
-SM
-SMSP
+
+========== 105. oldal ==========
+
+SM
+
+========== 106. oldal ==========
+
+SMSP
 
                       Uniform
                                    General registers (64KB)
@@ -397,7 +727,10 @@ Phasma
 
 
                                  Tensor (MMA)
-SMSP
+
+========== 107. oldal ==========
+
+SMSP
          NVIDIA refers to these pipelines as ‘datapaths’.
 
                                       Uniform
@@ -417,7 +750,10 @@ Phasma
 
 
                                                         1xTensor (MMA)
-SM
+
+========== 108. oldal ==========
+
+SM
 ●   Re-arranged the two main datapaths:
      ○   1 with 16 FP32 CUDA Cores
      ○   1 with 16 FP32 CUDA Cores and 16 INT32
@@ -425,7 +761,10 @@ Phasma
      ○   either execute 32 FP32 operations
      ○   or execute 16 FP32 and 16 INT32 operations
 ●   They kept the Turing double-speed FP16 operations (HFMA)
-Unified shared memory
+
+========== 109. oldal ==========
+
+Unified shared memory
 ●   Graphics mode: 64 KB L1 data/texture cache + 48 KB shared + 16 KB
     reserved for the graphics pipeline operations
 ●   In compute mode:
@@ -442,7 +781,10 @@ Phasma
                    64 KB                            64 KB
 
                    28 KB                            100 KB
-Tensor cores
+
+========== 110. oldal ==========
+
+Tensor cores
 ●   4 per SM
 ●   256 FP16/32 FMA per clock
 ●   3rd gen now supports FP16, BF16 (alternative to IEEE FP16), TF32 (‘tensor
@@ -452,13 +794,28 @@ Phasma
     beyond what is representable with FP16
 ●   Faster execution if your input matrices are (lower bound) matches of
     particular sparsity patterns
-Tensor cores
-NVIDIA types
-Structured sparsity acceleration
-RT cores
+
+========== 111. oldal ==========
+
+Tensor cores
+
+========== 112. oldal ==========
+
+NVIDIA types
+
+========== 113. oldal ==========
+
+Structured sparsity acceleration
+
+========== 114. oldal ==========
+
+RT cores
 ●   Some caching and throughput optimizations
 ●   And some other nice goodies
-NVIDIA ISA levels
+
+========== 115. oldal ==========
+
+NVIDIA ISA levels
 
              API                API   API
 
@@ -474,7 +831,10 @@ Phasma
 
 
                          SASS
-References
+
+========== 116. oldal ==========
+
+References
 ●   Fermi whitepaper:
       ○    http://www.nvidia.com/content/pdf/fermi_white_papers/p.glaskowsky_nvidia's_fermi-the_first_complete_gpu_a
            rchitecture.pdf
@@ -493,20 +853,46 @@ Phasma
 ●   Turing whitepaper:
       ○    https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVI
            DIA-Turing-Architecture-Whitepaper.pdf
-References
+
+========== 117. oldal ==========
+
+References
 The lowest level details are unfortunately only available via reverse-engineering:
 
 ●   Volta: https://arxiv.org/abs/1804.06826
 ●   Turing: https://arxiv.org/pdf/1903.07486.pdf
-Ampere whitepapers
+
+========== 118. oldal ==========
+
+Ampere whitepapers
 ●   https://www.nvidia.com/content/dam/en-zz/Solutions/geforce/ampere/pdf/NVI
     DIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf
 ●   https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/nvidia-amp
     ere-architecture-whitepaper.pdf
-Ada and Hopper
-Ada and Hopper
-Ada GPC with Raster Engine, 6 TPCs, 12 SMs, and 16 ROPs (8 per ROP partition).
-Ada specification
+
+========== 119. oldal ==========
+
+Ada and Hopper
+
+========== 120. oldal ==========
+
+Ada and Hopper
+
+========== 121. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 122. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 123. oldal ==========
+
+Ada GPC with Raster Engine, 6 TPCs, 12 SMs, and 16 ROPs (8 per ROP partition).
+
+========== 124. oldal ==========
+
+Ada specification
 The Ad102 (GeForce 4090) full spec:
 
 ●   11 GPCs, each of which has
@@ -518,11 +904,17 @@ The Ad102 (GeForce 4090) full spec:
 ●   Each TPC contains
      ○   2 SMs
      ○   1 Polymorph engine
-Ada specification
+
+========== 125. oldal ==========
+
+Ada specification
 ●   TSMC 4n process
 ●   76.3 billion transistors
 ●   18432 CUDA cores @ 2.5 GHz (+70% compared to GA102)
-Ada specification
+
+========== 126. oldal ==========
+
+Ada specification
 ●   TSMC 4n process
 ●   76.3 billion transistors
 ●   18432 CUDA cores @ 2.5 GHz (+70% compared to GA102)
@@ -532,7 +924,10 @@ The Ad102 (GeForce 4090) full spec:
 
 TSMC: Hey, NVIDIA, how much memory do you want?
 NVIDIA: Yes.
-Ada specification
+
+========== 127. oldal ==========
+
+Ada specification
 ●   TSMC 4n process
 ●   76.3 billion transistors
 ●   18432 CUDA cores @ 2.5 GHz (+70% compared to GA102)
@@ -542,7 +937,10 @@ NVIDIA: Yes.
 
 TSMC: Hey, NVIDIA, how much memory do you want?
 NVIDIA: Yes.
-SM
+
+========== 128. oldal ==========
+
+SM
 
 
       SM partition        SM partition   RTX
@@ -559,7 +957,10 @@ SCH                                      FP64
 
 
       Memory/caches/texturing
-SM partition
+
+========== 129. oldal ==========
+
+SM partition
                                        SCH
 
 
@@ -573,7 +974,10 @@ SCH                                      FP64
 
 
                 x16    x16      x1      x4     x4
-SM partition
+
+========== 130. oldal ==========
+
+SM partition
                                        SCH
 
 
@@ -587,20 +991,36 @@ SCH                                      FP64
 
 
                 x16    x16      x1      x4     x4    x0.25   x0.5
-There are 2 FP64 units
+
+========== 131. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 132. oldal ==========
+
+There are 2 FP64 units
 per SM as well => double
 precision operations are
 1/64th rate compared to
 FP32
-Matrix-matrix multiply-add
+
+========== 133. oldal ==========
+
+Matrix-matrix multiply-add
 operations
-ADA SM
+
+========== 134. oldal ==========
+
+ADA SM
 ●   128 CUDA cores
 ●   1 RT core (gen 3)
 ●   4 Tensor cores (gen 4)
 ●   256 KB register file
 ●   128 KB L1/shared configurable memory
-Ada SM
+
+========== 135. oldal ==========
+
+Ada SM
 ●   4 partitions
 ●   Each partition contains
      ○   L0 instruction cache
@@ -612,51 +1032,107 @@ operations
      ○   1 TC (gen 4)
      ○   4 Load/Store units
      ○   1 SFU
-DLSS
+
+========== 136. oldal ==========
+
+DLSS
 ●   Ampere introduced optical flow hardware acceleration
 ●   It was improved in Ada, pushing it to 300 tera ops
-https://www.nvidia.com/en-gb/geforce/news/gfecnt/geforce-gtx-dxr-ray-tracing-available-now
-RTX cores
+
+========== 137. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 138. oldal ==========
+
+https://www.nvidia.com/en-gb/geforce/news/gfecnt/geforce-gtx-dxr-ray-tracing-available-now
+
+========== 139. oldal ==========
+
+RTX cores
 ●   Some incremental changes (improved ray-triangle intersection performance)
 ●   Some qualitative improvements (new units/techniques!)
-DXR
-Opacity Micromap Engine
+
+========== 140. oldal ==========
+
+DXR
+
+========== 141. oldal ==========
+
+Opacity Micromap Engine
 ●   To accelerate HW raytracing of alpha channel user materials
 ●   It stores a virtual mesh (texture, really) of ‘virtual triangles’
 ●   Each ‘triangle’ stores an opacity state (opaque, transparent, unknown)
 ●   Only have to invoke AnyHit shader for the latter
 ●   Seems to be akin to Intel’s solution:
     https://dl.acm.org/doi/abs/10.1145/3406180
-●   https://dl.acm.org/doi/abs/10.1145/3406180
-Displaced Micro-mesh Engine
+
+========== 142. oldal ==========
+
+●   https://dl.acm.org/doi/abs/10.1145/3406180
+
+========== 143. oldal ==========
+
+Displaced Micro-mesh Engine
 ●   Likely akin to https://perso.telecom-paristech.fr/boubek/papers/TFDM/
 ●   This is hardware accelerated displacement mapping (for RT loads)
 ●   As such, it also decreases memory footprints
-●   https://perso.telecom-paristech.fr/boubek/papers/TFDM/
-Displaced Micro-mesh Engine
-SER
+
+========== 144. oldal ==========
+
+●   https://perso.telecom-paristech.fr/boubek/papers/TFDM/
+
+========== 145. oldal ==========
+
+Displaced Micro-mesh Engine
+
+========== 146. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 147. oldal ==========
+
+SER
 ●   Shader execution re-ordering: for ray tracing shaders
 ●   RT, and especially path tracing, workloads may be highly divergent
 ●   SER is exposed via an NVAPI API to modify scheduling of work to re-order
     threads for better coherence
-SER
+
+========== 148. oldal ==========
+
+SER
 ●   Shader execution re-ordering: for ray tracing shaders
 ●   RT, and especially path tracing, workloads may be highly divergent
 ●   SER is exposed via an NVAPI API to modify scheduling of work to re-order
     threads for better coherence
-SER
+
+========== 149. oldal ==========
+
+SER
 ●   Shader execution re-ordering: for ray tracing shaders
 ●   RT, and especially path tracing, workloads may be highly divergent
 ●   SER is exposed via an NVAPI API to modify scheduling of work to re-order
     threads for better coherence
-Resources
+
+========== 150. oldal ==========
+
+Resources
 ●   Ada architecture whitepaper:
     https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-arc
     hitecture.pdf (‘non-scientific’)
 ●   Hopper architecture whitepaper:
     https://www.hpctech.co.jp/catalog/gtc22-whitepaper-hopper_v1.01.pdf
-Blackwell
-Whitepaper
+
+========== 151. oldal ==========
+
+Blackwell
+
+========== 152. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 153. oldal ==========
+
+Whitepaper
 https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwe
 ll-gpu-architecture.pdf
-

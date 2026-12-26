@@ -1,0 +1,350 @@
+========== 1. oldal ==========
+
+OpenCL API
+
+========== 2. oldal ==========
+
+[Ezen az oldalon nincs kinyerheto szoveg; az abrakat es kepeket a PDF-ben nezd meg.]
+
+========== 3. oldal ==========
+
+ Data- and task-parallel models
+
+ Az OpenCL open standard
+  ▪ Khronos Group
+
+ OpenCL-C programming language
+  ▪ subset of ISO C99 standard
+ Numeric operations: IEEE754
+
+ Heterogeneous computing platofrm
+  ▪ GPU, CPU, Cell processor, DSP, Intel Xenon Phi, Altera
+    FPGA, …….
+
+========== 4. oldal ==========
+
+ (CPU / GPU)
+  ▪ AMD (OpenCL >v2.0)
+  ▪ ARM (OpenCL >v2.0)
+  ▪ Intel (OpenCL >v2.0)
+  ▪ NVIDIA (OpenCL v1.2)
+  ▪…
+  ▪ (Android)
+
+  We’ll only use OpenCL v1.2 .
+
+========== 5. oldal ==========
+
+We’ll only use OpenCL v1.2 .
+
+========== 6. oldal ==========
+
+ Parts of OpenCL
+ ▪ Platform model
+   ▪ The connection of the Host and Device
+ ▪ Program model
+   ▪ Options for Data- and Task-parallelism
+ ▪ Execution scheme
+ ▪ Memory model
+
+========== 7. oldal ==========
+
+ Parts of OpenCL
+ ▪ Platform model
+   ▪ The connection of the Host and Device
+ ▪ Program model
+   ▪ Options for Data- and Task-parallelism
+ ▪ Execution scheme
+ ▪ Memory model
+
+========== 8. oldal ==========
+
+ Host device (Host)
+ OpenCL device (Compute Device, „Device”)
+ Compute Unit („CU”)
+  ▪ E.g. NVidia cards' multiprocessor
+ Processing Element („PE”)
+  ▪ E.g. Graphics card’s Stream processor
+  ▪ E.g. CPU core
+
+========== 9. oldal ==========
+
+ Parts of OpenCL
+ ▪ Platform model
+   ▪ The connection of the Host and Device
+ ▪ Program model
+   ▪ Options for Data- and Task-parallelism
+ ▪ Execution scheme
+ ▪ Memory model
+
+========== 10. oldal ==========
+
+ Options for Data- and Task-parallelism
+
+ Data-parallel model
+  ▪ Joining data and task
+  ▪ Executing a set of instructions for multiple data
+  ▪ Automatic distribution/execution of tasks
+
+ Task-parallel model
+  ▪ Parallel execution of multiple independent tasks
+
+========== 11. oldal ==========
+
+ Parts of OpenCL
+ ▪ Platform model
+   ▪ The connection of the Host and Device
+ ▪ Program model
+   ▪ Options for Data- and Task-parallelism
+ ▪ Execution scheme
+ ▪ Memory model
+
+========== 12. oldal ==========
+
+ Host
+ ▪ Managing the context
+ ▪ Managing execution
+
+ Kernel program
+ ▪ Managing CU-s
+ ▪ Managing/executing the same task
+   in a Work Group
+
+========== 13. oldal ==========
+
+ Kernel program example (OpenCL C)
+__kernel void dataParallel(
+      __global float* A, // Input data 1
+      __global float* B, // Input data 2
+      __global float* C) // Output data
+{
+      // Work-item identifier, element of the ND-Range
+      int base = 4*get_global_id(0);
+      C[base+0] = A[base+0] + B[base+0];
+      C[base+1] = A[base+1] - B[base+1];
+      C[base+2] = A[base+2] * B[base+2];
+      C[base+3] = A[base+3] / B[base+3];
+}
+
+========== 14. oldal ==========
+
+ Kernel program
+ ▪ Work-Items
+   ▪ Global identifier (global ID)
+   ▪ Same program for each work group
+   ▪ Execution may vary from unit to unit
+ ▪ Work Groups
+ ▪ NDRange
+
+========== 15. oldal ==========
+
+ Kernel program
+ ▪ Work-Items
+ ▪ Work Groups
+   ▪ Work Group identifier (work-group ID)
+   ▪ Local identifier (local ID)
+ ▪ NDRange
+
+========== 16. oldal ==========
+
+ Kernel program
+  ▪ Work Groups
+  ▪ Work-Items
+  ▪ NDRange
+   ▪ N-dimensional grid
+     N = 1, 2, 3
+   ▪ The following are specified by it:
+     ▪ Global space for indexing
+     ▪ Work Group size
+   ▪ Indentifier / indexing in N dimensions:
+     ▪ Global ID [e.g. get_global_id(1)]
+     ▪ Local ID [e.g. get_local_id(0)]
+
+========== 17. oldal ==========
+
+ Context (Context)
+ ▪ Device (Device)
+ ▪ Kernels (OpenCL functions)
+ ▪ Program objects (Program)
+   ▪ Source
+   ▪ Executable binary
+ ▪ Memory objects
+   ▪ Memory used by the host and the device
+
+========== 18. oldal ==========
+
+ Command queues (command-queue)
+ ▪ Managed by the host
+ ▪ Handles memory operations
+ ▪ Handles execution of the kernels
+ ▪ Synchronization
+ ▪ In-order / Out-of-order modes for execution
+
+========== 19. oldal ==========
+
+ Parts of OpenCL
+ ▪ Platform model
+   ▪ The connection of the Host and Device
+ ▪ Program model
+   ▪ Options for Data- and Task-parallelism
+ ▪ Execution scheme
+ ▪ Memory model
+
+========== 20. oldal ==========
+
+ For memory regions on the device
+ ▪ Global
+ ▪ Constant
+ ▪ Local
+ ▪ Private
+
+========== 21. oldal ==========
+
+ Global memory
+ ▪ Any workitem can read/write it
+ ▪ == Any PE can access it
+ ▪ The Host…
+   ▪ Allocates,
+   ▪ Executes copy operations,
+   ▪ Deallocates.
+
+========== 22. oldal ==========
+
+ Constant memory
+ ▪ ~ Global memory, but read-only
+ ▪ Can be statically defined in a Kernel
+ ▪ Some devices might have designated harware for
+   constant memory.
+
+========== 23. oldal ==========
+
+ Local memory
+ ▪ The Host cannot access it
+ ▪ Shared memory of a WG
+   ▪ Any WI can read/write it in the same WG
+
+ Private memory
+ ▪ The Host cannot access it
+ ▪ Only a work-item can access it
+
+========== 24. oldal ==========
+
+ Consistency
+ (Where do memory operations interfere?)
+ ▪ At Work-Item level?
+   ▪ Between WI-s not consistent,
+   ▪ Consistent in a WI.
+ ▪ At Work-Group level?
+   ▪ Local and Global memory is consistent in a WG
+   ▪ Global memory is not consistent between WG-s
+
+========== 25. oldal ==========
+
+ Work Group Synchronization
+  ▪ Synchronizing WI-s
+  ▪ Barrier
+    ▪ Blocking operation
+  ▪ Between WG-s: no synchronization!!!!
+
+ CommandQueue synchronization
+  ▪ Command Queue Barrier
+    ▪ the execution of pre-barrier commands is guaranteed
+    ▪ No sync between CQ
+  ▪ Waiting for an Event
+    ▪ Any CQ operation can generate an Event
+    ▪ …
+
+========== 26. oldal ==========
+
+OpenCL C programming language
+
+========== 27. oldal ==========
+
+ C99 language modified
+ Scalar types
+ Vector types (n ∈ {2,4,8,16})
+  ▪ (u)charn
+  ▪ (u)shortn
+  ▪ (u)intn
+  ▪ (u)longn
+  ▪ floatn
+ Accessubg vector components (e.g. float4 f)
+  ▪ Swizzle operators (f.xyzw, f.x, f.xy, f.xxyy, stb.)
+  ▪ Numerical indexing (f[i])
+  ▪ Halving (f.odd, f.even, f.lo, f.hi)
+
+========== 28. oldal ==========
+
+ Implicit conversion
+  ▪ Limited use; between scalar types
+ Explicit conversion (few examples)
+  ▪ float4 f = (float4)1.0;
+
+  ▪ uchar4 u;
+    int4 c = convert_int4(u);
+
+  ▪ float f = 1.0f;
+    uint u = as_uint(f); // 0x3f800000 is the result
+
+========== 29. oldal ==========
+
+ Attributes on memory objects
+  ▪ __global, __local, __constant, __private
+    ▪ Example:
+      __global float4 color;
+ Attributes on functions
+  ▪ __kernel
+    An OpenCL C function is denoted as a Kernel.
+  ▪ __attribute__
+    Attributes for the compiler...
+
+========== 30. oldal ==========
+
+ Built-in functions related to the exec. scheme
+  ▪ get_work_dim()
+  ▪ size_t get_{global/local}_{id/size}(uint dimIdx);
+    ▪ E.g. size_t id = get_global_id(1);
+  ▪ size_t get_num_groups(uint dimIdx);
+  ▪ size_t get_group_id(uint dimIdx);
+
+========== 31. oldal ==========
+
+ Synchronization instructions
+ ▪ barrier(flag);
+   ▪ CLK_LOCAL_MEM_FENCE : consistency on local memory
+   ▪ CLK_GLOBAL_MEM_FENCE : … on global memory
+
+ ▪ mem_fence(flag);
+ ▪ write_mem_fence(flag);
+ ▪ read_mem_fence(flag);
+
+========== 32. oldal ==========
+
+ Additional built-in functions
+  ▪ General, regular functions
+  ▪ Geometric functions
+  ▪ Comparison functions on floatn types
+    ▪ (isequal, isinfinite, etc.)
+  ▪ Regarding memory:
+    ▪ Asynchronous memory read
+    ▪ Prefetch (load stuff to cache from global memory)
+
+========== 33. oldal ==========
+
+   VexCL
+    ▪ C++ template library for computing vector expressions, using OpenCL/CUDA
+    ▪ https://github.com/ddemidov/vexcl
+
+   HadoopCL
+    ▪ http://pubs.cs.rice.edu/node/336
+    ▪ MapReduce on heterogeneous systems, with Hadoop - OpenCL integration
+
+   Apple OS X Snow Leopard
+    ▪ http://en.wikipedia.org/wiki/Mac_OS_X_Snow_Leopard#OpenCL
+
+   OpenCV
+    ▪ An open source computer vision and machine learning software library.
+      Some of its functions are OpenCL-enabled.
+    ▪ https://opencv.org/
+
+   …

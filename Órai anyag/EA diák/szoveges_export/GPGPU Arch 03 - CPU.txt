@@ -1,22 +1,39 @@
+========== 1. oldal ==========
+
 GPGPU - architectures
                      03
 
      Gábor Valasek (valasek@inf.elte.hu)
-CPU   Memory
-        a
+
+========== 2. oldal ==========
+
+CPU   Memory
+
+========== 3. oldal ==========
+
+        a
 
 
 
 
 CPU   Memory
-                a
+
+========== 4. oldal ==========
+
+                a
 
 
 
 
 CPU   Cache   Memory
-Actual CPU architectures
-CPU design goals
+
+========== 5. oldal ==========
+
+Actual CPU architectures
+
+========== 6. oldal ==========
+
+CPU design goals
 ●   Typically, applications only utilize a couple of active processing paths
 ●   This means that there is a limited opportunity for parallel execution
 ●   So user experience is mostly affected by single threaded performance
@@ -28,11 +45,17 @@ CPU   Cache   Memory
     by various means, often trying to apply instruction level
     parallelism (ILP)
 ●   But first: what kind of instructions are we executing?
-Instruction encoding
+
+========== 7. oldal ==========
+
+Instruction encoding
 
 
             opcode     argument 1   argument 2   …
-Instruction encoding
+
+========== 8. oldal ==========
+
+Instruction encoding
 
 
                      opcode         argument 1   argument 2   …
@@ -43,7 +66,10 @@ CPU   Cache   Memory
  Some number of bits
  encode the actual operation
  (addition, multiplication, etc.)
-Instruction encoding
+
+========== 9. oldal ==========
+
+Instruction encoding
 
 
                      opcode              argument 1         argument 2   …
@@ -56,7 +82,10 @@ CPU   Cache   Memory
  (addition, multiplication, etc.)   (e.g. 32 bit ints) means that the
                                     encoding of your command will
                                     be long!
-Instruction encoding
+
+========== 10. oldal ==========
+
+Instruction encoding
 
 
                      opcode              argument 1         argument 2             …
@@ -73,7 +102,10 @@ CPU   Cache   Memory
                                                                          have a certain bit prefix,
                                                                          another one for instructions
                                                                          with two arguments, etc.).
-Simple function
+
+========== 11. oldal ==========
+
+Simple function
 
 
      4
@@ -82,7 +114,10 @@ CPU   Cache   Memory
 
 
      9
-Simple function
+
+========== 12. oldal ==========
+
+Simple function
 
 
      4
@@ -91,7 +126,10 @@ CPU   Cache   Memory
 
 
      9
-Simple function
+
+========== 13. oldal ==========
+
+Simple function
 
 
      4
@@ -101,7 +139,10 @@ CPU   Cache   Memory
 
      9
                   https://cs61.seas.harvard.edu/site/2019/Asm/#Registers
-Simple function
+
+========== 14. oldal ==========
+
+Simple function
            Intel syntax (dst b4 src):
            mnemonic dst, src
 
@@ -111,19 +152,28 @@ CPU   Cache   Memory
 
 
      9
-Registers
+
+========== 15. oldal ==========
+
+Registers
 
 
 
 
             http://www.cs.virginia.edu/~evans/cs216/guides/x86.html
-Commands
+
+========== 16. oldal ==========
+
+Commands
 Three main categories:
 
 ●   Data movement: mov, push, pop, etc.
 ●   Arithmetic/logic operations: add, sub, imul, mul, div, and, xor, etc.
 ●   Control flow: jmp, je, jne, call, ret, etc.
-Simple function
+
+========== 17. oldal ==========
+
+Simple function
 
 
      4
@@ -132,7 +182,10 @@ Three main categories:
 
 
      9
-Simple function
+
+========== 18. oldal ==========
+
+Simple function
 
 
      4
@@ -141,7 +194,10 @@ Three main categories:
 
 
      9
-Simple function
+
+========== 19. oldal ==========
+
+Simple function
 
 
      4
@@ -150,7 +206,10 @@ Three main categories:
 
 
      9
-Simple function
+
+========== 20. oldal ==========
+
+Simple function
 
 
      4
@@ -163,13 +222,19 @@ Three main categories:
 
 
      9
-Mental model
+
+========== 21. oldal ==========
+
+Mental model
 
 
 
 
        CPU     Memory
-Mental model
+
+========== 22. oldal ==========
+
+Mental model
 
 
 
@@ -178,7 +243,10 @@ Three main categories:
 
 
     Exec         registers   Memory
-Mental model
+
+========== 23. oldal ==========
+
+Mental model
 
 
 
@@ -187,18 +255,30 @@ Three main categories:
 
 
     Exec         registers   Caches   Memory
-Architectures: pipelining, superscalars
-Pipeline architectures
+
+========== 24. oldal ==========
+
+Architectures: pipelining, superscalars
+
+========== 25. oldal ==========
+
+Pipeline architectures
 
 
    Fetch: fetch the next instruction pointed by the program counter (PC). Fetch predictor sets
    the PC to the next predicted command of the program.
-Pipeline architectures
+
+========== 26. oldal ==========
+
+Pipeline architectures
 
 
    Decode Stage: interpret the instruction. Identify the named registers and read their values
    from the register file.
-Pipeline architectures
+
+========== 27. oldal ==========
+
+Pipeline architectures
 
    Execute Stage: The control unit of the CPU passes the decoded information as a
    sequence of control signals to the relevant functional units of the CPU to perform the
@@ -208,33 +288,60 @@ Three main categories:
    The result generated by the operation is stored in the main memory or sent to an output
    device. Based on the feedback from the ALU, the PC may be updated to a different
    address from which the next instruction will be fetched.
-Pipeline architectures
+
+========== 28. oldal ==========
+
+Pipeline architectures
 
 
 
    Memory access: access data memory.
-Pipeline architectures
+
+========== 29. oldal ==========
+
+Pipeline architectures
 
 
 
    Write-back: write back results to register file.
-Pipeline architectures
-Pipeline architectures
+
+========== 30. oldal ==========
+
+Pipeline architectures
+
+========== 31. oldal ==========
+
+Pipeline architectures
 Two useful statistics:
 
 ●   Latency: how many cycles it takes to finish an instruction
 ●   Bandwidth or throughput: how many instructions are in-flight per unit time.
-Superscalar architectures
-Superscalar architectures
-Superscalar architectures
+
+========== 32. oldal ==========
+
+Superscalar architectures
+
+========== 33. oldal ==========
+
+Superscalar architectures
+
+========== 34. oldal ==========
+
+Superscalar architectures
 ●   Multiple redundant units to implement various stages of the pipeline
 ●   As such, multiple instructions can be executed concurrently
 ●   Modern processors are pipelined, superscalar architectures
 ●   More on these:
      ○   http://www.lighterra.com/papers/modernmicroprocessors/
      ○   https://www.youtube.com/watch?v=L1ung0wil9Y
-Very Long Instruction Word
- Sunny Cove:
+
+========== 35. oldal ==========
+
+Very Long Instruction Word
+
+========== 36. oldal ==========
+
+ Sunny Cove:
  https://en.wikichip.org/wiki/intel/micr
  oarchitectures/sunny_cove#Block_
  Diagram
@@ -243,13 +350,19 @@ Two useful statistics:
 
 
 https://en.wikichip.org/wiki/WikiChip
-    Sunny Cove
+
+========== 37. oldal ==========
+
+    Sunny Cove
 
 
 
 
 https://en.wikichip.org/wiki/WikiChip
-                                   Multi-ported SRAM
+
+========== 38. oldal ==========
+
+                                   Multi-ported SRAM
                                       with parallel
                                        read/write.
     Sunny Cove
@@ -258,7 +371,10 @@ https://en.wikichip.org/wiki/WikiChip
 
 
 https://en.wikichip.org/wiki/WikiChip
-Ice and Tiger Lake statistics - integer and bool ALU
+
+========== 39. oldal ==========
+
+Ice and Tiger Lake statistics - integer and bool ALU
 
                           µops fused   µops unfused   µops each                 Cycles per
  Instruction   Operands    domain        domain         port          Latency   instruction
@@ -274,7 +390,10 @@ AND OR XOR       r,r/i        1             1            p0156          1       
 AND OR XOR       r,m          1             2          p0156 p23                    0.5
 AND OR XOR       m,r/i        2             4         p0156 p23 p49     7           1
                                                           p78
-Ice and Tiger Lake statistics - float ALU
+
+========== 40. oldal ==========
+
+Ice and Tiger Lake statistics - float ALU
                           µops fused   µops unfused   µops each             Cycles per
  Instruction   Operands    domain        domain         port      Latency   instruction
 FADD(P)
@@ -289,8 +408,14 @@ FSQRT                         1             1            p0        14-21       4
 FSIN                                      60-100                  60-120
 FCOS                                      60-100                  60-130
 FSINCOS                                   60-120                  60-140
-AMD Zen
-Efficient code then and now
+
+========== 41. oldal ==========
+
+AMD Zen
+
+========== 42. oldal ==========
+
+Efficient code then and now
 ●   When CPU-s were clocked low, memory access times were roughly up par to
     ALU command execution times → optimization entailed reducing the number
     of computations
@@ -300,11 +425,23 @@ FSINCOS                                   60-120                  60-140
 ●   Source:
     https://www.theregister.co.uk/2016/04/21/storage_approaches_memory_spee
     d_with_xpoint_and_storageclass_memory/
-Access times
-Instruction costs
-Recommended reading
+
+========== 43. oldal ==========
+
+Access times
+
+========== 44. oldal ==========
+
+Instruction costs
+
+========== 45. oldal ==========
+
+Recommended reading
 http://ithare.com/infographics-operation-costs-in-cpu-clock-cycles/
-Sidetrack
+
+========== 46. oldal ==========
+
+Sidetrack
 ●   Why is it so expensive to divide integers? How about floats?
 ●   What algorithms are used to implement these simple operations?
 ●   How about more complex, but frequently used functions (sin, cos, etc.)?
@@ -313,16 +450,25 @@ http://ithare.com/infographics-operation-costs-in-cpu-clock-cycles/
          04X
      ○   https://www.amazon.com/Elementary-Functions-Implementation-Jean-Michel-Muller/dp/14899
          79816/ref=sr_1_2?s=books&ie=UTF8&qid=1537995137&sr=1-2
-Program layout in memory
+
+========== 47. oldal ==========
+
+Program layout in memory
          (C++)
-Program in memory
+
+========== 48. oldal ==========
+
+Program in memory
 ●   The executable file can be either an .exe (Windows) or an .elf (executable
     and linking format - Unix)
 ●   The compiled and linked source contains the application’s executable image
 ●   It is a partial image of how our machine code looks in the memory
      ○   Partial, because e.g. it does not contain the dynamic memory addresses
 ●   The executable image consists of 4 parts
-Execution image
+
+========== 49. oldal ==========
+
+Execution image
 
                     Code/text segment
 
@@ -339,7 +485,10 @@ http://ithare.com/infographics-operation-costs-in-cpu-clock-cycles/
 
 
                   Read-only data segment
-Execution image
+
+========== 50. oldal ==========
+
+Execution image
 
                        Machine code
 
@@ -359,7 +508,10 @@ http://ithare.com/infographics-operation-costs-in-cpu-clock-cycles/
                        Constant data            Some constants (the so called
                                                manifest constants) get compiled
                                                     into the source code.
-Endian
+
+========== 51. oldal ==========
+
+Endian
 ●   Important to know for multibyte types. Two popular versions:
      ○   Little endian: least significant bytes have lower memory addresses (=they come first in
          memory)
@@ -367,13 +519,19 @@ http://ithare.com/infographics-operation-costs-in-cpu-clock-cycles/
 ●   Mind what you develop on and for you develop for:
      ○   Intel CPUs: little endian
      ○   Wii, Xbox 360, PlayStation 3 (PowerPC variants): big endian
-Program execution
+
+========== 52. oldal ==========
+
+Program execution
 ●   Starts with the code at the application’s entry point (e.g. main() )
 ●   The OS allocates an extra memory for the application’s program stack
 ●   Every function sub-allocates from this program stack by pushing (and by
     popping, upon returns) a so called stack frame.
      ○   These allocations are continuous in memory
-Stack frame
+
+========== 53. oldal ==========
+
+Stack frame
 Three types of data are stored in them:
 
 ●   The memory address of the callee so that the program knows where to
@@ -382,7 +540,10 @@ Three types of data are stored in them:
     from the function, these register values are restored
      ○   The function return value goes into a special register which we do not overwrite, obviously
 ●   The local variables of the function get allocated here as well
-Example
+
+========== 54. oldal ==========
+
+Example
 void c() { U32 localC1; ... }
 F32 b() {
    F32 localB1;
@@ -397,7 +558,10 @@ void a() {
    ...
 
 }
-Example
+
+========== 55. oldal ==========
+
+Example
 void c() { U32 localC1; ... }
 F32 b() {
    F32 localB1;
@@ -412,7 +576,10 @@ void a() {
    ...
 
 }
-Example
+
+========== 56. oldal ==========
+
+Example
 void c() { U32 localC1; ... }
 F32 b() {
    F32 localB1;
@@ -427,7 +594,10 @@ void a() {
    ...
 
 }
-Example
+
+========== 57. oldal ==========
+
+Example
 void c() { U32 localC1; ... }
 F32 b() {
    F32 localB1;
@@ -442,19 +612,25 @@ void a() {
    ...
 
 }
-Variables in the memory
+
+========== 58. oldal ==========
+
+Variables in the memory
 ●   Global and static variables are in the executable image
 ●   Local variables are placed on the stack
 ●   Dynamic variables go to the heap
      ○   Unfortunately, allocating on the heap is an OS call
-     ○   Which means a potentially long or just unpredictably long wait until the new* returns.
+     ○   Which means a potentially long or just unpredictably long wait until the new (*) returns.
           ■ (*): At least for the non in-place new-s.
 ●   Dynamic variables on the stack?
      ○   Compilers usually provide means to allocate dynamically on the stack (e.g. VS’s _malloca or
          C99’s VLAs) but standardization is yet to cover all corners (or any, in C++’s case)
      ○   But if you do new/malloc and the likes, you’ll go through the OS to get some memory from the
          heap, you really have to want dynamic allocations on the stack for them to happen
-Objects in memory
+
+========== 59. oldal ==========
+
+Objects in memory
 struct Foo
 
 {
@@ -466,7 +642,10 @@ struct Foo
      I32 mSignedValue;
 
 };
-Objects in memory
+
+========== 60. oldal ==========
+
+Objects in memory
 struct InefficientPacking
 
 {
@@ -484,7 +663,10 @@ struct InefficientPacking
      char* mP6; // 32 bits
 
 };
-Objects in memory
+
+========== 61. oldal ==========
+
+Objects in memory
 struct InefficientPacking
 
 {
@@ -502,7 +684,10 @@ struct InefficientPacking
      char* mP6; // 32 bits
 
 };
-Memory
+
+========== 62. oldal ==========
+
+Memory
 
 
 
@@ -510,8 +695,14 @@ struct InefficientPacking
 64 on current
 generation
 desktop CPUs.
-CPU and memory
-Memory wiring to data bus
+
+========== 63. oldal ==========
+
+CPU and memory
+
+========== 64. oldal ==========
+
+Memory wiring to data bus
 
 
    0
@@ -519,7 +710,10 @@ desktop CPUs.
    2
    3
   ...
-Memory wiring to data bus
+
+========== 65. oldal ==========
+
+Memory wiring to data bus
 
 
    0
@@ -527,7 +721,10 @@ desktop CPUs.
    2
    3
   ...
-Memory wiring to data bus
+
+========== 66. oldal ==========
+
+Memory wiring to data bus
 
 
    0
@@ -541,7 +738,10 @@ desktop CPUs.
 
         Data bus - here only
         32 bits (=32 wires)
-Memory wiring to data bus
+
+========== 67. oldal ==========
+
+Memory wiring to data bus
 
 
    0
@@ -549,7 +749,10 @@ desktop CPUs.
    2
    3
   ...
-Memory wiring to data bus
+
+========== 68. oldal ==========
+
+Memory wiring to data bus
 
 
    0
@@ -557,28 +760,46 @@ desktop CPUs.
    2
    3
   ...
-Reading unaligned data
+
+========== 69. oldal ==========
+
+Reading unaligned data
 
 
 
 
               http://www.songho.ca/misc/alignment/dataalign.html
-For the interested
+
+========== 70. oldal ==========
+
+For the interested
 Refer to
 
     http://www.mathcs.emory.edu/~cheung/Courses/255
-Objects in memory
+
+========== 71. oldal ==========
+
+Objects in memory
 ●   Alignment: if the address of the object is a multiple of its size it is naturally
     aligned.
-Objects in memory
+
+========== 72. oldal ==========
+
+Objects in memory
 ●   Alignment: if the address of the object is a multiple of its size it is naturally
     aligned.
-Alignment
+
+========== 73. oldal ==========
+
+Alignment
 ●   They apply to array/structure elements separately as well!
 ●   +array context padding: the largest alignment of a structure’s member
     variables’ determines the alignment of the structure (to improve access when
     we have an array of the structure)
-Struct packing control in MSVC and GCC
+
+========== 74. oldal ==========
+
+Struct packing control in MSVC and GCC
 
 #include <iostream>
 
@@ -604,13 +825,19 @@ int main() {
 
      return 0;
 }
-Pages and virtual memory
+
+========== 75. oldal ==========
+
+Pages and virtual memory
 
 
 
 
                            +TLB as its cache
-Pages and virtual memory
+
+========== 76. oldal ==========
+
+Pages and virtual memory
 ●   The addressable memory space is divided into equal-sized pages (e.g. 4KB)
 ●   Mapping between virtual and physical memory is always done on page-level
 ●   A memory read/write address is split into page index and offset
@@ -623,9 +850,18 @@ int main() {
     memory, translates the virtual to physical address, then the OS resumes the
     original program
 ●   The translation lookaside buffer is a cache for virtual-to-physical conversions
-Caches
-https://en.algorithmica.org/hpc/external-memory/hierarchy/
-Cache
+
+========== 77. oldal ==========
+
+Caches
+
+========== 78. oldal ==========
+
+https://en.algorithmica.org/hpc/external-memory/hierarchy/
+
+========== 79. oldal ==========
+
+Cache
 ●   A low latency piece of memory for CPU read-write operations
 ●   Two ways to achieve that:
      ○   Cutting edge tech that provides low latency access
@@ -636,33 +872,51 @@ int main() {
 ●   Otherwise, we are facing a cache miss and we have to fetch the data from
     memory
      ○   Slow, but we are caching up again
-Cache line
+
+========== 80. oldal ==========
+
+Cache line
 ●   A larger chunk of memory is transferred to the cache when we have a cache
     miss
      ○   On iN architectures the L1, L2, L3 cache lines are 64 bytes (think about them as 16 floats)
 ●   Sequential reads: the best way to get cache hits!
 ●   Caches are associative memories: they know what global memory address
     they contain (via a translation lookaside buffer)
-Cache
-Caches: fully associative
+
+========== 81. oldal ==========
+
+Cache
+
+========== 82. oldal ==========
+
+Caches: fully associative
 
 
 
 
          Figures from: https://en.algorithmica.org/hpc/cpu-cache/associativity/
-Caches: direct-mapped
+
+========== 83. oldal ==========
+
+Caches: direct-mapped
 
 
 
 
         Figures from: https://en.algorithmica.org/hpc/cpu-cache/associativity/
-Caches: set-associative
+
+========== 84. oldal ==========
+
+Caches: set-associative
 
 
 
 
          Figures from: https://en.algorithmica.org/hpc/cpu-cache/associativity/
-Cache line
+
+========== 85. oldal ==========
+
+Cache line
 Beyond its payload (e.g. 64 bytes on most desktop CPUs), a cache line needs
 some extra meta-data to identify their actual location in main memory
 
@@ -676,13 +930,19 @@ For example, a 2-way associative, 64-entry cache metadata looks like
 
 
                        Address composition for a 64-entry 2-way set-associative cache
-Caches
+
+========== 86. oldal ==========
+
+Caches
 
 
 
 
          Figures from: https://en.algorithmica.org/hpc/cpu-cache/associativity/
-Performance quiz: which one is faster?
+
+========== 87. oldal ==========
+
+Performance quiz: which one is faster?
 
              for (int i = 0; i < N; i += 256) a[i]++;
 
@@ -690,7 +950,10 @@ For example, a 2-way associative, 64-entry cache metadata looks like
 
 
             for (int i = 0; i < N; i += 257) a[i]++;
-Performance quiz: which one is faster?
+
+========== 88. oldal ==========
+
+Performance quiz: which one is faster?
 
                                          2^N byte strides reduce
                                             effective cache size
@@ -702,7 +965,10 @@ For example, a 2-way associative, 64-entry cache metadata looks like
 
                                          This is why the second
                                              was 10x faster.
-Cache - write policy
+
+========== 89. oldal ==========
+
+Cache - write policy
 ●   When our program modifies the value of a variable that was in cache, we
     have to propagate these changes back to the global memory
 ●   The CPU’s write policy determines how that happens
@@ -711,7 +977,10 @@ For example, a 2-way associative, 64-entry cache metadata looks like
      ○   Write-through: write back the results immediately to the global memory.
      ○   Write-back: only write back to global memory if certain conditions are met (e.g. cache flush,
          specific intervals, etc.)*
-Hierarchical cache
+
+========== 90. oldal ==========
+
+Hierarchical cache
 ●   Small caches
      ○   Very fast
      ○   But many cache misses
@@ -719,26 +988,41 @@ For example, a 2-way associative, 64-entry cache metadata looks like
      ○   Not as fast
      ○   But more cache hits
 ●   So let’s have multiple levels of caches with increasing sizes
-Caches in multicore systems
-Caches in multicore systems
+
+========== 91. oldal ==========
+
+Caches in multicore systems
+
+========== 92. oldal ==========
+
+Caches in multicore systems
 ●   Cache consistency is an issue: the ‘local’ caches of the individual cores
     should store the same value for the same global memory address
 ●   To keep this consistency, there are two common protocols, MESI (modified,
     exclusive, shared, invalid) and MOESI (modified, owned, exclusive, shared,
     invalid): https://en.wikipedia.org/wiki/MOESI_protocol
-Two main types of caches
+
+========== 93. oldal ==========
+
+Two main types of caches
 ●   Instruction cache: the cache for our machine code itself. Very important to
     keep this in mind too: branches can mess this up.
 ●   Data cache: for caching data when reading from sys mem.
 ●   These two are independent
 ●   There are other caches on GPU-s.
-Optimizing for D$
+
+========== 94. oldal ==========
+
+Optimizing for D$
 The data in the memory
 
 ●   should be laid out sequentially
 ●   as small, as possible
 ●   and we should access them sequentially
-Optimizing for I-cache
+
+========== 95. oldal ==========
+
+Optimizing for I-cache
 ●   Make the machine code for performance-critical loops as small as possible
     (try to squeeze them into a cache line)
 ●   Don’t call real functions from said loops
@@ -747,7 +1031,10 @@ The data in the memory
          close to our loop in the executable image
      ○   Beware Debug and Release configs! Compiler optimization settings can drastically affect
          inline-ability of functions
-Optimizing for I-cache
+
+========== 96. oldal ==========
+
+Optimizing for I-cache
 ●   Easier said than done: the C++ specification does not state where to put the
     machine binary of compiled and linked code!
 ●   Luckily, there are some rules of thumbs that most compilers obey:
@@ -756,12 +1043,21 @@ The data in the memory
      ○   Functions are put into the executable image in the order of their definition within their
          translation unit
      ○   So a single translation unit’s functions are laid out in memory sequentially (usually)
-Some common issues
-Stalling
+
+========== 97. oldal ==========
+
+Some common issues
+
+========== 98. oldal ==========
+
+Stalling
 ●   When two consecutive instructions depend on each other
 ●   Execution of the latter cannot begin until the former is through the pipeline
 ●   This causes an idle ‘bubble’ in the pipeline called a data stall
-Stalling - data stall
+
+========== 99. oldal ==========
+
+Stalling - data stall
 
 
 
@@ -769,13 +1065,19 @@ The data in the memory
     mov r3, 5
     mul r1, r0, 10
     add r2, r1, 7
-Stalling
+
+========== 100. oldal ==========
+
+Stalling
 ●   Compiler do their best to shuffle around our code lines to avoid or minimize
     the effect of such data stalls
 ●   And CPU-s can reorder execution on the fly too
      ○   This is called out of order execution, that is, the dynamic re-ordering of instructions by the
          availability of their input data and not by their compiled ordering
-Branch prediction
+
+========== 101. oldal ==========
+
+Branch prediction
 ●   When we fetch a branch, the fetch predictor has to guess which branch is
     taken and fetch data from there
 ●   If it guesses wrong, we have to stall the pipeline until we get the instructions
@@ -787,7 +1089,10 @@ The data in the memory
      ○   Rule of thumb: make the ‘then’ part the road most traveled (or use the [[likely]]/[[unlikely]]
          attributes of C++20 and up - although currently these are not recommended, as some
          compilers simply ignore them but also are forced to disable certain optimizations…)
-Branch prediction
+
+========== 102. oldal ==========
+
+Branch prediction
 ●   Dynamic branch prediction keeps track of the result of previous branches and
     tries to infer the result of the next evaluation
 ●   It goes ahead and starts executing the instructions of the guessed thread
@@ -800,15 +1105,27 @@ The data in the memory
      ○   So if you hide something problematic in that way, it can be painful, as shown in this example
          from the Xbox 360 era:
          https://randomascii.wordpress.com/2018/01/07/finding-a-cpu-design-bug-in-the-xbox-360/
-Xbox 360 sidetrack
-Xbox 360 sidetrack
+
+========== 103. oldal ==========
+
+Xbox 360 sidetrack
+
+========== 104. oldal ==========
+
+Xbox 360 sidetrack
 
 
 
 
  Lower L2 cache latency
-Stalling + branching solutions + O(e) => meltdown
-Load-Hit-Store
+
+========== 105. oldal ==========
+
+Stalling + branching solutions + O(e) => meltdown
+
+========== 106. oldal ==========
+
+Load-Hit-Store
 int slow( int * a, int * b) {
 
     *a = 5;
@@ -822,7 +1139,10 @@ int slow( int * a, int * b) {
                    // before the add
 
 }
-Load-Hit-Store
+
+========== 107. oldal ==========
+
+Load-Hit-Store
 int slow( int * a, int * b) {
 
     *a = 5;
@@ -836,7 +1156,10 @@ int slow( int * a, int * b) {
                    // before the add
 
 }
-Load-Hit-Store                                 You can’t read *ptrB from cache because the
+
+========== 108. oldal ==========
+
+Load-Hit-Store                                 You can’t read *ptrB from cache because the
                                               compiler doesn’t know if another pointer in the
                                             function hasn’t modified the value on that address.
 int CauseLHS( int *ptrA ) {
@@ -852,18 +1175,30 @@ int CauseLHS( int *ptrA ) {
     a          = b + 10;// Stall! The data b isn't available yet
 
 }
-Literature
+
+========== 109. oldal ==========
+
+Literature
 ●   Jason Gregory: Game Engine Architecture (many figures are from here)
 ●   Agner: Optimization manuals (free)
 ●   C++ HPC workshop:
     https://www.youtube.com/watch?v=7xwvLFzRKsk&list=PL1tk5lGm7zvQh6Rk
     urOpDmDOmhB6LzcWL
-          Case study: matrix multiplication
+
+========== 110. oldal ==========
+
+          Case study: matrix multiplication
 
 https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-172-performance-engineering-
                     of-software-systems-fall-2018/lecture-slides/MIT6_172F18_lec1.pdf
-Matrix multiplication
-Naive matrix multiplication
+
+========== 111. oldal ==========
+
+Matrix multiplication
+
+========== 112. oldal ==========
+
+Naive matrix multiplication
          for ( int i = 0; i < n; ++i )
          {
              for ( int j = 0; j < n; ++j )
@@ -874,7 +1209,10 @@ https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-172-pe
                  }
              }
          }
-Naive matrix multiplication
+
+========== 113. oldal ==========
+
+Naive matrix multiplication
          for ( int i = 0; i < n; ++i )
          {
              for ( int j = 0; j < n; ++j )
@@ -885,25 +1223,52 @@ https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-172-pe
                  }
              }
          }
-Naive matrix multiplication
-Naive matrix multiplication
-Naive matrix multiplication
-Naive matrix multiplication
-Naive matrix multiplication
-Read the full story
+
+========== 114. oldal ==========
+
+Naive matrix multiplication
+
+========== 115. oldal ==========
+
+Naive matrix multiplication
+
+========== 116. oldal ==========
+
+Naive matrix multiplication
+
+========== 117. oldal ==========
+
+Naive matrix multiplication
+
+========== 118. oldal ==========
+
+Naive matrix multiplication
+
+========== 119. oldal ==========
+
+Read the full story
 ●   From MIT’s Performance Engineering course:
     https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-17
     2-performance-engineering-of-software-systems-fall-2018/lecture-slides/MIT6
     _172F18_lec1.pdf
 ●   Spoiler: they really do go from zero (21041.67 seconds) to hero (0.39
     seconds)
-Case study: evaluating polynomials
+
+========== 120. oldal ==========
+
+Case study: evaluating polynomials
  http://lolengine.net/blog/2011/9/17/playing-with-the-cpu-pipeline
-Evaluating polynomials
+
+========== 121. oldal ==========
+
+Evaluating polynomials
 ●   Source: http://lolengine.net/blog/2011/9/17/playing-with-the-cpu-pipeline
 ●   The problem: how to evaluate a polynomial efficiently?
 ●   Now: Maclaurin approximation to sin(x):
-Evaluating polynomials
+
+========== 122. oldal ==========
+
+Evaluating polynomials
 static double a0 = +1.0;
 static double a1 = -1.666666666666580809419428987894207e-1;
 static double a2 = +8.333333333262716094425037738346873e-3;
@@ -924,7 +1289,10 @@ double sin1(double x)
          + a6 * x * x * x * x * x * x * x * x * x * x * x * x * x
          + a7 * x * x * x * x * x * x * x * x * x * x * x * x * x * x * x;
 }
-Evaluating polynomials
+
+========== 123. oldal ==========
+
+Evaluating polynomials
 double sin2(double x)
 {
     double ret,
@@ -940,7 +1308,10 @@ double sin2(double x)
     ret += a7 * y;
     return ret;
 }
-Evaluating polynomials
+
+========== 124. oldal ==========
+
+Evaluating polynomials
 double sin3(double x) // Horner
 {
     double x2 = x * x;
@@ -951,7 +1322,10 @@ double sin3(double x) // Horner
 
 
                                           9 mul + 7 add
-Benchmarks
+
+========== 125. oldal ==========
+
+Benchmarks
 Intel® Core™ i7-2620M CPU at 2.70GHz. The functions were compiled using -O3 -ffast-math:
 
 
@@ -959,7 +1333,10 @@ Intel® Core™ i7-2620M CPU at 2.70GHz. The functions were compiled using -O3 -
 
                   function                     sin       sin1      sin2      sin3
                   nanoseconds per call         22.518    16.406    16.658    25.276
-Benchmarks
+
+========== 126. oldal ==========
+
+Benchmarks
 Intel® Core™ i7-2620M CPU at 2.70GHz. The functions were compiled using -O3 -ffast-math:
 
 
@@ -967,13 +1344,19 @@ Intel® Core™ i7-2620M CPU at 2.70GHz. The functions were compiled using -O3 -
 
                   function                     sin       sin1      sin2      sin3
                   nanoseconds per call         22.518    16.406    16.658    25.276
-Evaluating polynomials
+
+========== 127. oldal ==========
+
+Evaluating polynomials
 double sin3(double x) // Horner
 {
     double x2 = x * x;
     return x * (a0 + x2 * (a1 + x2 * (a2 + x2 * (a3 + x2 * (a4 + x2 * (a5 + x2 * (a6 + x2 * a7)))))));
 }
-Evaluating polynomials
+
+========== 128. oldal ==========
+
+Evaluating polynomials
 double sin2(double x)
 {
     double ret,
@@ -989,7 +1372,10 @@ double sin2(double x)
     ret += a7 * y;
     return ret;
 }
-Evaluating polynomials
+
+========== 129. oldal ==========
+
+Evaluating polynomials
 ●   Hand optimizations:
              function             sin    sin1   sin2   sin3   sin4   sin5   sin6   sin7
              nanoseconds per call 22.518 16.406 16.658 25.276 18.666 18.582 16.366 17.470
@@ -1006,7 +1392,10 @@ double sin2(double x)
 
 ●   Or smarten it out: Estrin scheme
      ○   AND MEASURE!
-Evaluating polynomials
+
+========== 130. oldal ==========
+
+Evaluating polynomials
 ●   Speed is not everything: numerical stability is even more important
 ●   For example, naive polynomial evaluations struggle at multiple roots
 ●   A solution to this problem is the K-compensated de Casteljau algorithm
@@ -1017,8 +1406,14 @@ double sin2(double x)
                                                       Danny Hermes: Compensated de
                                                       Casteljau algorithm in K times the
                                                       working precision
-Generalization: some common tricks
-Bentley rules adapted to modern days
+
+========== 131. oldal ==========
+
+Generalization: some common tricks
+
+========== 132. oldal ==========
+
+Bentley rules adapted to modern days
 There are various techniques to improve performance:
 
 ●   Data structures
@@ -1030,8 +1425,14 @@ More on this in
 https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-172-pe
 rformance-engineering-of-software-systems-fall-2018/lecture-slides/MIT6_172F18
 _lec2.pdf
-Closure: context is everything
-A famous quote
+
+========== 133. oldal ==========
+
+Closure: context is everything
+
+========== 134. oldal ==========
+
+A famous quote
 The improvement in speed from Example 2 to Example 2a is only about 12%, and many people would pronounce that insignificant.
 The conventional wisdom shared by many of today's software engineers calls for ignoring efficiency in the small; but I believe this is
 simply an overreaction to the abuses they see being practiced by pennywise-and-pound-foolish programmers, who can't debug or
@@ -1049,7 +1450,10 @@ Yet we should not pass up our opportunities in that critical 3 %. A good program
 reasoning, he will be wise to look carefully at the critical code; but only after that code has been identified. It is often a mistake to make
 a priori judgments about what parts of a program are really critical, since the universal experience of programmers who have been
 using measurement tools has been that their intuitive guesses fail.
-A famous quote: with more context
+
+========== 135. oldal ==========
+
+A famous quote: with more context
 The improvement in speed from Example 2 to Example 2a is only about 12%, and many people would pronounce that insignificant.
 The conventional wisdom shared by many of today's software engineers calls for ignoring efficiency in the small; but I believe this is
 simply an overreaction to the abuses they see being practiced by pennywise-and-pound-foolish programmers, who can't debug or
@@ -1067,7 +1471,10 @@ Yet we should not pass up our opportunities in that critical 3 %. A good program
 reasoning, he will be wise to look carefully at the critical code; but only after that code has been identified. It is often a mistake to make
 a priori judgments about what parts of a program are really critical, since the universal experience of programmers who have been
 using measurement tools has been that their intuitive guesses fail.
-A famous quote: in context
+
+========== 136. oldal ==========
+
+A famous quote: in context
 The improvement in speed from Example 2 to Example 2a is only about 12%, and many people would pronounce that insignificant.
 The conventional wisdom shared by many of today's software engineers calls for ignoring efficiency in the small; but I believe this is
 simply an overreaction to the abuses they see being practiced by pennywise-and-pound-foolish programmers, who can't debug or
@@ -1087,11 +1494,13 @@ a priori judgments about what parts of a program are really critical, since the 
 using measurement tools has been that their intuitive guesses fail.
 
               http://web.archive.org/web/20130731202547/http://pplab.snu.ac.kr/courses/adv_pl05/papers/p261-knuth.pdf
-A famous quote: in context
+
+========== 137. oldal ==========
+
+A famous quote: in context
 ●   Knuth was actually arguing that manually unrolling the loop body twice so you
     only have to increase your loop invariant half as many times is an optimization
     worth taking
 ●   (Mis)quoting Knuth is no excuse for needlessly inefficient code
 ●   Still: the most practical order of things is usually
-    make it work => make it right => make if fast (if needs be)
-
+    make it work => make it right => make it fast (if needs be)

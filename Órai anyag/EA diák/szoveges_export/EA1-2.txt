@@ -1,3 +1,5 @@
+========== 1. oldal ==========
+
                                Adminisztráció
                                      Tematika
           Számítógép architektúrák gyorsítása
@@ -23,7 +25,10 @@ Hagyományos számítógép architektúrák fejlődése
                                   February 19, 2026
 
                                                   1. előadás
-                                     Adminisztráció
+
+========== 2. oldal ==========
+
+                                     Adminisztráció
                                            Tematika
                 Számítógép architektúrák gyorsítása
       Hagyományos számítógép architektúrák fejlődése
@@ -44,7 +49,10 @@ Tartalom
   7    GPU architektúrák fejlődése
 
                                                         1. előadás
-                                     Adminisztráció
+
+========== 3. oldal ==========
+
+                                     Adminisztráció
                                            Tematika
                 Számítógép architektúrák gyorsítása     Bemutatkozás és elérhetőségek
       Hagyományos számítógép architektúrák fejlődése   Előadások, gyakorlatok
@@ -65,7 +73,10 @@ Tartalom
   7    GPU architektúrák fejlődése
 
                                                         1. előadás
-                                   Adminisztráció
+
+========== 4. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása     Bemutatkozás és elérhetőségek
     Hagyományos számítógép architektúrák fejlődése   Előadások, gyakorlatok
@@ -88,7 +99,10 @@ Bemutatkozás és elérhetőségek
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 5. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása     Bemutatkozás és elérhetőségek
     Hagyományos számítógép architektúrák fejlődése   Előadások, gyakorlatok
@@ -110,7 +124,10 @@ Előadás
        Honlap: https://cv.inf.elte.hu/index.php/
        education/gpu-programozas/
                                                       1. előadás
-                                  Adminisztráció
+
+========== 6. oldal ==========
+
+                                  Adminisztráció
                                         Tematika
              Számítógép architektúrák gyorsítása     Bemutatkozás és elérhetőségek
    Hagyományos számítógép architektúrák fejlődése   Előadások, gyakorlatok
@@ -134,7 +151,10 @@ Számonkérés
       Jegy: összpontszám alapján
              Jeles: 80%, Jó: 70%, Közepes: 60%, Elégséges: 50%
                                                      1. előadás
-                                   Adminisztráció
+
+========== 7. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása     Bemutatkozás és elérhetőségek
     Hagyományos számítógép architektúrák fejlődése   Előadások, gyakorlatok
@@ -157,7 +177,10 @@ Hol lehet ezt használni?
               Matematikai algoritmusok (lineáris algebra)
               ...
                                                       1. előadás
-                                     Adminisztráció
+
+========== 8. oldal ==========
+
+                                     Adminisztráció
                                            Tematika
                 Számítógép architektúrák gyorsítása
       Hagyományos számítógép architektúrák fejlődése
@@ -178,7 +201,10 @@ Tartalom
   7    GPU architektúrák fejlődése
 
                                                         1. előadás
-                                   Adminisztráció
+
+========== 9. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -200,7 +226,10 @@ Tematika: miről lesz szó a félévben?
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 10. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -223,7 +252,10 @@ Tematika: miről lesz szó a félévben?
 
 
                                                       1. előadás
-                                     Adminisztráció
+
+========== 11. oldal ==========
+
+                                     Adminisztráció
                                            Tematika
                 Számítógép architektúrák gyorsítása
       Hagyományos számítógép architektúrák fejlődése
@@ -244,7 +276,10 @@ Tartalom
   7    GPU architektúrák fejlődése
 
                                                         1. előadás
-                                   Adminisztráció
+
+========== 12. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -266,7 +301,10 @@ A számítógép feldolgozási sebességének határai
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 13. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -287,7 +325,10 @@ Lassú fény
        CPU-ba?
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 14. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -309,7 +350,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 15. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -331,7 +375,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 16. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -353,7 +400,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 17. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -375,7 +425,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 18. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -397,7 +450,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 19. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -419,7 +475,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 20. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -441,7 +500,10 @@ Lassú fény
               Pl. HDD tipikus elérése 20 msec...
               ...ami alatt a CPU szabadságra is mehet.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 21. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -464,7 +526,10 @@ Lassú fény
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 22. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -487,7 +552,10 @@ Kevés tranzisztor
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 23. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -509,7 +577,10 @@ Rosszul megírt programok
 
 
                                                       1. előadás
-                                  Adminisztráció
+
+========== 24. oldal ==========
+
+                                  Adminisztráció
                                         Tematika
              Számítógép architektúrák gyorsítása
    Hagyományos számítógép architektúrák fejlődése
@@ -530,7 +601,10 @@ Megoldások
 
 
                                                      1. előadás
-                                   Adminisztráció
+
+========== 25. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -554,7 +628,10 @@ Lassú fény (1)
        Komoly tanulsága a problémának: nagy adatmozgatás
        sok időt vesz igénybe.
                                                       1. előadás
-                                   Adminisztráció
+
+========== 26. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -570,7 +647,10 @@ Lassú fény (2)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 27. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -593,7 +673,10 @@ Lassú fény (3)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 28. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -617,7 +700,10 @@ Lassú fény (4)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 29. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -640,7 +726,10 @@ Lassú fény (4)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 30. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -663,7 +752,10 @@ Lassú fény (4)
 
 
                                                       1. előadás
-                                    Adminisztráció
+
+========== 31. oldal ==========
+
+                                    Adminisztráció
                                           Tematika
                Számítógép architektúrák gyorsítása
      Hagyományos számítógép architektúrák fejlődése
@@ -687,7 +779,10 @@ ARM versus RISC-V
 
 
                                                        1. előadás
-                                   Adminisztráció
+
+========== 32. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -710,7 +805,10 @@ Párhuzamos architektúrák (5)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 33. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -727,7 +825,10 @@ Párhuzamos architektúrák (1)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 34. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -750,7 +851,10 @@ Párhuzamos architektúrák (1/2)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 35. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -773,7 +877,10 @@ Párhuzamos architektúrák (1/3)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 36. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -797,7 +904,10 @@ Párhuzamos architektúrák (2/1)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 37. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -818,7 +928,10 @@ Párhuzamos architektúrák (2/2)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 38. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -841,7 +954,10 @@ Párhuzamos architektúrák (3)
               (magon) belül. Hyperthreading, Simultaneous
               Multithreading (SMT)
                                                       1. előadás
-                                   Adminisztráció
+
+========== 39. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -864,7 +980,10 @@ Párhuzamos architektúrák (5)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 40. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -887,7 +1006,10 @@ Párhuzamos architektúrák (6)
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 41. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -910,7 +1032,10 @@ Kitekintés: miniatürizálás
 
 
                                                       1. előadás
-                                     Adminisztráció
+
+========== 42. oldal ==========
+
+                                     Adminisztráció
                                            Tematika
                 Számítógép architektúrák gyorsítása
       Hagyományos számítógép architektúrák fejlődése
@@ -931,7 +1056,10 @@ Tartalom
   7    GPU architektúrák fejlődése
 
                                                         1. előadás
-                                   Adminisztráció
+
+========== 43. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -961,7 +1089,10 @@ Számítógép architektúrák történeti fejlődése
               3D cache
 
                                                            1. előadás
-                                    Adminisztráció
+
+========== 44. oldal ==========
+
+                                    Adminisztráció
                                           Tematika
                Számítógép architektúrák gyorsítása
      Hagyományos számítógép architektúrák fejlődése
@@ -983,7 +1114,10 @@ Tartalom
 
 
                                                        1. előadás
-                                   Adminisztráció
+
+========== 45. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1006,7 +1140,10 @@ Számítógép architektúrák történeti fejlődése
 
 
                                                       1. előadás
-                                    Adminisztráció
+
+========== 46. oldal ==========
+
+                                    Adminisztráció
                                           Tematika
                Számítógép architektúrák gyorsítása
      Hagyományos számítógép architektúrák fejlődése
@@ -1028,7 +1165,10 @@ Tartalom
 
 
                                                        1. előadás
-                                   Adminisztráció
+
+========== 47. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1052,7 +1192,10 @@ Multimédiás architektúrák
 
 
                                                       1. előadás
-                                    Adminisztráció
+
+========== 48. oldal ==========
+
+                                    Adminisztráció
                                           Tematika
                Számítógép architektúrák gyorsítása
      Hagyományos számítógép architektúrák fejlődése
@@ -1074,7 +1217,10 @@ Tartalom
 
 
                                                        1. előadás
-                                   Adminisztráció
+
+========== 49. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1098,7 +1244,10 @@ GPU architektúrák fejlődése
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 50. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1114,7 +1263,10 @@ GPU architektúrák fejlődése
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 51. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1139,7 +1291,10 @@ GPU architektúrák fejlődése
               Mai értelemben használt GPU-król itt kezdünk beszélni
               NVidia GeForce3, Ati Radeon 9700
                                                       1. előadás
-                                   Adminisztráció
+
+========== 52. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1158,7 +1313,10 @@ GPU architektúrák generációi
 
 
                                                       1. előadás
-                                   Adminisztráció
+
+========== 53. oldal ==========
+
+                                   Adminisztráció
                                          Tematika
               Számítógép architektúrák gyorsítása
     Hagyományos számítógép architektúrák fejlődése
@@ -1172,4 +1330,3 @@ Köszönjük a figyelmet!
 
 
                                                       1. előadás
-

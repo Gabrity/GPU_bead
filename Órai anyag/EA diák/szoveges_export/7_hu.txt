@@ -1,0 +1,2726 @@
+========== 1. oldal ==========
+
+                                7. fejezet
+                                   CPU optimalizációk
+
+
+                   Grafikus Processzorok Tudományos Célú Programozása
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc
+
+========== 2. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Optimalizálni valamilyen paramétereket lehet, hogy egy cél
+költségfüggvényt minimalizáljunk...
+
+• Munkaidőre: minél tovább tartson
+
+• Kódsorra: minél több sortörés
+
+• Beágyazott rendszer: minél kevesebb memória
+
+• Nagy-teljesítményű számolások: idő...
+Berényi Dániel – Nagy-Egri Máté Ferenc                       2
+
+========== 3. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Optimalizálni valamilyen paramétereket lehet, hogy egy cél
+költségfüggvényt minimalizáljunk...
+
+• Munkaidőre: minél tovább tartson
+
+• Kódsorra: minél több sortörés
+
+• Beágyazott rendszer: minél kevesebb memória
+
+• Nagy-teljesítményű számolások: idő...
+Berényi Dániel – Nagy-Egri Máté Ferenc                       3
+
+========== 4. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Idő...
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   4
+
+========== 5. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Idő...
+
+
+
+
+                                         A project ideje
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                     5
+
+========== 6. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Idő...
+
+
+
+           Fejlesztési idő                             Futás idő
+
+
+                                         A project ideje
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                             6
+
+========== 7. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Idő...
+
+Kérdés: hogy aránylik a kettő egymáshoz?
+           Fejlesztési idő                             Futás idő
+
+
+                                         A project ideje
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                             7
+
+========== 8. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Időre optimalizálás, de melyikre?
+
+Csak akkor érdemes belemerülni a végrehajtási idő
+optimalizálásába, ha:
+• Várhatóan sokkal tovább fog futni, mint a fejlesztési
+  idő
+  (pl.: hetekig, hónapokig egy több száz magos klaszteren)
+
+
+• Vagy amikor a gyorsaság (low latency) fontos
+  (valós idejű adatfeldolgozás)
+Berényi Dániel – Nagy-Egri Máté Ferenc                       8
+
+========== 9. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   9
+
+========== 10. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   10
+
+========== 11. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   11
+
+========== 12. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+
+               Az idő előtti optimalizáció
+        még a megosztott változóknál is rosszabb!!!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                12
+
+========== 13. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+    • Ellenőrizzük a kód helyességét
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   13
+
+========== 14. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+    • Ellenőrizzük a kód helyességét
+        • a memória kezelés helyességét (allokáció, deallokáció)
+        • a határeseteket (ciklusok, elágazások)
+        • az inicializálatlan változókat (konstruktorok, lista-inicializáció)
+        • kivétel kezelés, null pointerek
+        • A lebegőpontos műveleteket
+          (túlcsordulás, pontosságvesztés, INF, NAN)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                          14
+
+========== 15. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+    • Ellenőrizzük a kód helyességét...
+        • Debug és nem-Debug (Release) módokban
+        • 32 és 64 biten
+        • különböző fordítókkal
+        • kapcsoljuk be a figyelmeztetéseket (warnings)
+        • futtassunk statikus kódanalízist
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    15
+
+========== 16. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+    • Ellenőrizzük a fordítási környezetet:
+        • A környezeti változókat, amik befolyásolhatják a fordítást
+        • A headereket és definíciókat, pláne ha több fordítási egység van
+        • A linkelt külső könyvtárakat
+          (különös tekintettel a verzióra és 32-64 bit szélességre)
+        • Ha egy másik nyelvvel interfészelünk, akkor az argumentum
+          átadást (sorrend, érték vagy pointer szerinti átadás)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       16
+
+========== 17. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Első lépés: Ne optimalizáljunk!
+    • Ellenőrizzük a könyvtárak helyes használatát!!!
+
+
+
+    EGYSZER az életben olvassuk el, hogy hogyan kell helyesen
+    használni az adott könyvtárat, vagy programozási interfészt (API-t)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                    17
+
+========== 18. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Második lépés:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   18
+
+========== 19. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Második lépés:
+        Ismételjük az első lépést addig,
+        ameddig biztosak nem vagyunk, hogy minden korrekt!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                       19
+
+========== 20. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Harmadik lépés:
+    • Készítsünk teszteket, amik a program helyes működését
+      ellenőrzik
+      (pl.: adott bemenetekre ismert kimeneteket produkálnak)
+
+    • Készítsünk a működő kódról biztonsági mentést!!!
+        • Azért, hogy a későbbi változatokkal összehasonlítható legyen
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   20
+
+========== 21. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Akkor kezdjünk is neki!
+• Harmadik lépés:
+    • Készítsünk teszteket, amik a program helyes működését
+      ellenőrzik
+      (pl.: adott bemenetekre ismert kimeneteket produkálnak)
+
+    • Készítsünk a működő kódról biztonsági mentést!!!
+        • Azért, hogy a későbbi változatokkal összehasonlítható legyen
+
+        NEM (csak) a sebesség szempontjából, hanem hogy továbbra is
+        korrekten működnek-e!
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   21
+
+========== 22. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Tipikus optimalizációs görbe:
+
+     Végrehajtási idő
+
+
+
+
+                                    Befektetett munka
+Berényi Dániel – Nagy-Egri Máté Ferenc                  22
+
+========== 23. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Tipikus optimalizációs görbe:
+
+     Végrehajtási idő
+
+
+
+
+                                    Befektetett munka
+Berényi Dániel – Nagy-Egri Máté Ferenc                  23
+
+========== 24. oldal ==========
+
+Optimalizáció – Mit? Mikor? Hogyan?
+Tipikus optimalizációs görbe:
+
+     Végrehajtási idő
+
+                            Erre fogunk koncentrálni
+
+
+
+
+                                    Befektetett munka
+Berényi Dániel – Nagy-Egri Máté Ferenc                  24
+
+========== 25. oldal ==========
+
+Időmérés
+Milyen gyors a kód?
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   25
+
+========== 26. oldal ==========
+
+Időmérés
+Milyen gyors a kód?
+
+
+
+
+Végre van sztenderd módszer az időmérésre, használjuk!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                   26
+
+========== 27. oldal ==========
+
+Időmérés
+#include <chrono>
+auto tmark()
+{
+        return std::chrono::high_resolution_clock::now();
+}
+
+template<typename T1, typename T2>
+auto delta_time( T1&& t1, T2&& t2 )
+{
+    return
+std::chrono::duration_cast<std::chrono::nanoseconds>(t2-t1)
+                                           .count()/1000.0;
+}
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                        27
+
+========== 28. oldal ==========
+
+Időmérés
+auto t0 = tmark();
+
+//a kód, amit szeretnénk mérni
+
+auto t1 = tmark();
+
+std::cout << "My calculation took: "
+          << delta_time(t0, t1) << " usecs.\n";
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc            28
+
+========== 29. oldal ==========
+
+Időmérés
+A mért idők értelmezése azonban trükkös feladat...
+
+• A rendszer hívások idejei sok tényezőtől függhetnek, például a
+  rendszer terheltségétől
+• Az időmérés maga is egy rendszer hívás
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                             29
+
+========== 30. oldal ==========
+
+Időmérés
+A mért idők értelmezése azonban trükkös feladat...
+
+• A rendszer hívások idejei sok tényezőtől függhetnek, például a
+  rendszer terheltségétől
+• Az időmérés maga is egy rendszer hívás
+
+• A szálkezelő félre teheti a szálat, de a mért időket nem korrigálja
+• A szálkezelő átteheti egyik magról a másikra a szálat
+  a mért időkben kitör a káosz
+
+• Maga a hardveres óra is csinálhat fura dolgokat, főleg többmagos rendszereken
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                            30
+
+========== 31. oldal ==========
+
+Időmérés
+
+A mért idők eloszlása közel sem triviális:
+
+
+
+
+       Trigonometrikus összeg            Memória allokáció (300 kB) [µs]
+            (50 tag) [µs]
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                     31
+
+========== 32. oldal ==========
+
+Időmérés
+Tehát:
+• Érdemes többször (10x-100x) lemérni a kódot
+  (lehetőleg terheletlen rendszeren)
+
+• Ha összehasonlítást akarunk tenni, akkor venni a
+  minimumot:
+    • mert a hardveres és szoftveres megszakítások ideális esetben
+      csak növelik a futás időt
+
+• Ezért a minimum robosztusabb, és jobban jellemzi a kód
+  hatékonyságát, mint az átlag.
+Berényi Dániel – Nagy-Egri Máté Ferenc                               32
+
+========== 33. oldal ==========
+
+Optimalizációk
+Legegyszerűbb optimalizációk:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   33
+
+========== 34. oldal ==========
+
+Optimalizációk
+Legegyszerűbb optimalizációk:
+
+Ismerjük meg a fordítót!
+Emlékeztetőül a párhuzamosság szintjei:
+
+    • Bit szint
+    • Utasítás szint          Ezekért a fordító és a processzor felel!
+    • Vector szint
+    • Feladat/Eszköz szint
+    • Folyamat/Klaszter szint
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   34
+
+========== 35. oldal ==========
+
+Optimalizációk
+Legegyszerűbb optimalizációk:
+• Fordító optimalizációk! Csak egy kapcsolón múlik...
+    • Kapcsoljuk be őket (-O3)
+    • Gyors lebegőpontos műveletek és kevésbé szigorú átalakítások
+      (azt állítjuk ekkor, hogy nem lesznek NaN-ok Inf-ek, -fast-math)
+    • Engedélyezzük a kiterjesztett utasításkészleteket (SSE, AVX, ...)
+    • Engedélyezzük / hangoljuk a vektorizációt és a ciklus optimalizációt
+
+
+Nézzük meg a fordító leírását!!!
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       35
+
+========== 36. oldal ==========
+
+Optimalizációk
+Legegyszerűbb optimalizációk:
+• Fordító optimalizációk! Csak egy kapcsolón múlik...
+    • Kapcsoljuk be őket (-O3)
+    • Gyors lebegőpontos műveletek és kevésbé szigorú átalakítások
+      (azt állítjuk ekkor, hogy nem lesznek NaN-ok Inf-ek, -fast-math)
+    • Engedélyezzük a kiterjesztett utasításkészleteket (SSE, AVX, ...)
+    • Engedélyezzük / hangoljuk a vektorizációt és a ciklus optimalizációt
+
+
+Nézzük meg a fordító leírását!!!
+És mindegyik bekapcsolása után ellenőrizzük a program helyes
+működését!!!
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       36
+
+========== 37. oldal ==========
+
+Optimalizációk
+
+
+
+
+Kevésbé egyszerű optimalizációk (itt már gondolkozni is kell☺):
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                            37
+
+========== 38. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    38
+
+========== 39. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    39
+
+========== 40. oldal ==========
+
+Optimalizációk - formulák
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja – Példa: a matematika ezt dobta:
+      𝑛                                  𝑛
+           𝜋𝑗        𝜋𝑗                        𝜋𝑘𝑗 1 − cos(𝜋k)
+    ෍ sin     𝑓 cos                      ෍ sin
+          𝑁+1       𝑁+1                        𝑁+1      𝑘
+    𝑗=1                                  𝑘=1
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                40
+
+========== 41. oldal ==========
+
+Optimalizációk - formulák
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja – Példa: a matematika ezt dobta:
+      𝑛                                  𝑛
+           𝜋𝑗        𝜋𝑗                        𝜋𝑘𝑗 1 − cos(𝜋k)
+    ෍ sin     𝑓 cos                      ෍ sin
+          𝑁+1       𝑁+1                        𝑁+1      𝑘
+    𝑗=1                                  𝑘=1
+
+
+
+
+Ugyan az a faktor előbukkan 3x, emeljük ki!
+A fordító lehet, hogy felismeri, de általános esetben erre nem alapozhatunk
+Berényi Dániel – Nagy-Egri Máté Ferenc                                        41
+
+========== 42. oldal ==========
+
+Optimalizációk - formulák
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja – Példa: a matematika ezt dobta:
+
+
+
+             𝜋𝑗
+Legyen qj =
+            𝑁+1
+
+               𝑛                         𝑛
+                                                   1 − cos(𝜋k)
+              ෍ sin 𝑞𝑗 𝑓 cos 𝑞𝑗          ෍ sin 𝑘𝑞𝑗
+                                                        𝑘
+              𝑗=1                        𝑘=1
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                42
+
+========== 43. oldal ==========
+
+Optimalizációk - formulák
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja – Példa: a matematika ezt dobta:
+
+                              Emlékezzünk, a cos költséges művelet, és itt
+                              csak 𝜋 egész többszöröseinél van kiértékelve
+             𝜋𝑗
+Legyen qj =                   1−cos 𝜋k
+                                         = (k%2==1 ? 2.0/k : 0.0)
+            𝑁+1                   𝑘
+
+               𝑛                             𝑛
+                                                      1 − cos(𝜋k)
+              ෍ sin 𝑞𝑗 𝑓 cos 𝑞𝑗             ෍ sin 𝑘𝑞𝑗
+                                                           𝑘
+              𝑗=1                           𝑘=1
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       43
+
+========== 44. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+• A memória használat
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    44
+
+========== 45. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+• A memória használat
+• A memória használat
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    45
+
+========== 46. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    46
+
+========== 47. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    47
+
+========== 48. oldal ==========
+
+Optimalizációk
+A nagy számításigényű (tudományos) kódok teljesítményét
+legjobban a következő faktorok befolyásolják:
+• A felírt formulák konkrét alakja
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+• A memória használat
+Berényi Dániel – Nagy-Egri Máté Ferenc                    48
+
+========== 49. oldal ==========
+
+Optimalizációk - memória
+
+
+Az optimalizációk jelentős része (mondjuk 80%-a) az
+adathozzáféréssel és a memória elrendezéssel
+kapcsolatos
+
+Ennek megfelelően a teljesítmény problémák 80%-a is
+ezekből ered.
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                49
+
+========== 50. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc        50
+
+========== 51. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+Mégis gyakran látni ilyeneket:
+for(int i=0; i<N; ++i)
+{
+
+
+
+
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc        51
+
+========== 52. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+Mégis gyakran látni ilyeneket:
+for(int i=0; i<N; ++i)
+{
+      for(int j=0; j<N; ++j)
+      {
+
+
+
+
+        }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc        52
+
+========== 53. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+Mégis gyakran látni ilyeneket:
+for(int i=0; i<N; ++i)
+{
+      for(int j=0; j<N; ++j)
+      {
+            for(int k=0; k<N; ++k)
+            {
+
+                 }
+        }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc        53
+
+========== 54. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+Mégis gyakran látni ilyeneket:
+for(int i=0; i<N; ++i)
+{
+      for(int j=0; j<N; ++j)
+      {
+            for(int k=0; k<N; ++k)
+            {
+                 std::vector<double> vec(...);
+            }
+      }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc           54
+
+========== 55. oldal ==========
+
+Optimalizációk - memória
+Például: a dinamikus allokáció drága dolog!
+
+std::vector<double> vec(...);                 Vegyük ki kívülre!
+for(int i=0; i<N; ++i)
+{
+     for(int j=0; j<N; ++j)
+     {
+          for(int k=0; k<N; ++k)
+          {
+          }
+     }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                             55
+
+========== 56. oldal ==========
+
+Optimalizációk - memória
+A legtöbb C++ tároló alapból dinamikus memória
+allokátorokat használ:
+
+• std::vector, std::list, std::set, ...
+
+Az egyetlen tároló, ami nem ilyen:
+
+• std::array<T, n>
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc           56
+
+========== 57. oldal ==========
+
+Optimalizációk - memória
+Ha mégis muszáj dinamikusan allokálni, akkor:
+• Ezt tegyük meg a komplex számolások elején / előtt
+
+• Ha nem tudjuk pontosan mennyi kell, próbáljuk meg
+  megbecsülni és lefoglalni
+
+  std::vector::reserve(size_t) függvény!
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                 57
+
+========== 58. oldal ==========
+
+Optimalizációk - memória
+Gyakran használt átméretezhető tárolók:
+
+std::vector, std::list
+
+Hasonlítsuk őket össze!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc    58
+
+========== 59. oldal ==========
+
+Optimalizációk - memória
+Gyakran használt átméretezhető tárolók:
+
+std::vector, std::list
+                                         #double   std::vector   std::list
+                                                   [ms]          [ms]
+Hasonlítsuk őket össze!
+                                         10k       0.3           1.1
+                                         1M        32            90
+Sorozatos push_back:
+                                         10M       300           920
+                                         100M      2700          9300
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       59
+
+========== 60. oldal ==========
+
+Optimalizációk - memória
+Gyakran használt átméretezhető tárolók:
+
+std::vector, std::list
+                               #double std::vector std::list   Egyszeri
+Hasonlítsuk őket                       [ms]        [ms]        allokáció
+                                                               [ms]
+össze!
+                               10k       0.3       1.1         0.05
+                               1M        32        90          5
+Sorozatos
+                               10M       300       920         50
+push_back:
+                               100M      2700      9300        500
+Berényi Dániel – Nagy-Egri Máté Ferenc                                     60
+
+========== 61. oldal ==========
+
+Optimalizációk - memória
+Gyakran használt átméretezhető tárolók:
+
+std::vector, std::list
+
+Mások eredményeit is alapul véve (link, link), arra
+juthatunk, hogy:
+
+Az egyetlen eset, amikor az std::list gyorsabb, ha
+nagy mennyiségű adatot kell az adatsor elejére vagy
+közepére beszúrni.
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                61
+
+========== 62. oldal ==========
+
+Optimalizációk - memória
+Ha mindenképp az allokáció sebessége a limitáló tényező:
+• Analizáljuk az allokált méretek gyakoriságát
+• Ennek a statisztikának megfelelően írjunk saját memória kezelőt
+• Terheljük túl a new/delete operátorokat, hogy a saját memória
+  kezelőnket hívják és ne a malloc-ot.
+
+Vagy:
+• Használjunk előre megírt memória kezelőket
+  (tcmalloc, jemalloc)
+• Vannak más eszközök is, amik képesek átirányítani a C
+  könyvtárhívásait és sokkal hatékonyabbak gyakori kis
+  allokációkra, mint a malloc.
+Berényi Dániel – Nagy-Egri Máté Ferenc                              62
+
+========== 63. oldal ==========
+
+Optimalizációk - memória
+
+
+Adathozzáférés!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   63
+
+========== 64. oldal ==========
+
+Optimalizációk - memória
+
+
+Adathozzáférés!
+
+Szekvenciális (folytonos)
+vagy kihagyásos (pl. minden n-dik elem)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc    64
+
+========== 65. oldal ==========
+
+Optimalizációk - memória
+                             Idő [ms]
+
+
+Adathozzáférés!
+
+Szekvenciális
+folytonos
+
+vs
+
+Kihagyásos
+csak n-dik elemek
+Berényi Dániel – Nagy-Egri Máté Ferenc   n (lépésköz)   65
+
+========== 66. oldal ==========
+
+Optimalizációk - memória
+                             Idő [ms]
+
+
+Adathozzáférés!                          Mi folyik itt? Elvileg sokkal kevesebb
+                                         munkát kéne végeznünk...
+
+Szekvenciális
+folytonos
+
+vs
+
+Kihagyásos
+csak n-dik elemek
+Berényi Dániel – Nagy-Egri Máté Ferenc              n (lépésköz)                  66
+
+========== 67. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+
+
+Az elem, amihez hozzá
+akarunk férni
+
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                 67
+
+========== 68. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+
+
+Az elem, amihez hozzá
+akarunk férni
+               A valójában betöltött adatok (a memóriából a cache-be)
+               Prefetching!
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  68
+
+========== 69. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+                                            Ha sorban minden elemet felhasználunk,
+                                            akkor azok jórésze a cache-ben lesz
+Az elem, amihez
+hozzáfértünk
+
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                               69
+
+========== 70. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+
+                                     Ha azonban egy sokkal későbbi elem kell,
+Az elem, amihez                      akkor egy új memória olvasás fog történni
+hozzáfértünk
+
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                           70
+
+========== 71. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+
+                      Ugyan már ... ki ír ilyen kódot?
+
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                   71
+
+========== 72. oldal ==========
+
+Optimalizációk - memória
+A válasz a memória vezérlő és a cache működésében
+rejlik:
+
+                                         Mindenki!!!
+
+
+
+
+                                         Memória cím
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                 72
+
+========== 73. oldal ==========
+
+Optimalizációk - memória
+
+
+A kihagyásos memóriahozzáférés tipikus esetei:
+
+• Egy struktúrákból álló tömb csak egyes tagváltozóinak
+  használata
+• Többdimenziós tömbök
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    73
+
+========== 74. oldal ==========
+
+Optimalizációk - memória
+
+
+A kihagyásos memóriahozzáférés tipikus esetei:
+
+• Egy struktúrákból álló tömb csak egyes tagváltozóinak
+  használata
+• Többdimenziós tömbök
+• És a fenti kettő egyszerre
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                    74
+
+========== 75. oldal ==========
+
+Optimalizációk - memória
+Példa struktúra, és a belőle létrehozott tömb:
+
+struct Particle
+{
+     std::array<double, 3> position;
+     std::array<double, 3> velocity;
+     std::array<double, 3> total_force;
+     double mass, radius;
+};
+std::vector<Particle> particles;
+
+Berényi Dániel – Nagy-Egri Máté Ferenc           75
+
+========== 76. oldal ==========
+
+ Optimalizációk - memória
+                                   struct Particle
+                                   {
+ Struktúra részleges használata:          std::array<double, 3> position;
+                                          std::array<double, 3> velocity;
+                                          std::array<double, 3> total_force;
+ Ha erőt akarunk számolni,                double mass, radius;
+                                   };
+ ahhoz általában csak a pozíció és std::vector<Particle> particles;
+ a tömeg kell...
+                                                Csak ezeket használjuk
+
+
+
+Pos (24 bytes)   Vel (24 bytes)        F (24 bytes)   m (8b) r (8b)   Pos (24 bytes)   Vel (24 bytes)      F
+
+
+                            Particle                                                            Particle
+ Berényi Dániel – Nagy-Egri Máté Ferenc                                                                 76
+
+========== 77. oldal ==========
+
+Optimalizációk - memória
+A megoldás, hogy transzponáljuk a struktúrát: megcseréljük, hogy a
+tömbök belül legyenek:
+
+struct Particles
+{
+     std::vector< std::array<double, 3> > positions;
+     std::vector< std::array<double, 3> > velocities;
+     std::vector< std::array<double, 3> > total_forces;
+     std::vector<double> masses;
+     std::vector<double> radii;
+};
+Particles particles;
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                               77
+
+========== 78. oldal ==========
+
+Optimalizációk - memória
+A megoldás, hogy transzponáljuk a struktúrát: megcseréljük, hogy a
+tömbök belül legyenek:
+
+struct Particles
+{
+     std::vector< std::array<double, 3> > positions;
+     std::vector< std::array<double, 3> > velocities;
+     std::vector< std::array<double, 3> > total_forces;
+     std::vector<double> masses;
+     std::vector<double> radii;
+};
+Particles particles;             Ezeknél most már szekvenciális
+                                         lesz a hozzáférés
+Berényi Dániel – Nagy-Egri Máté Ferenc                               78
+
+========== 79. oldal ==========
+
+Optimalizációk - memória
+Több dimenziós tömbök!
+• Példa:  naiv mátrix szorzás (800x800)
+          különböző index sorrenddel
+                 minden mátrix sorfolytonosan van tárolva:
+
+                                         𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑗𝑘
+                                         𝐷𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑘𝑗
+                                         𝐸𝑖𝑘 = 𝐴𝑗𝑖 𝐵𝑗𝑘
+                                         𝐹𝑘𝑖 = 𝐴𝑗𝑖 𝐵𝑗𝑘
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                       79
+
+========== 80. oldal ==========
+
+Optimalizációk - memória
+Több dimenziós tömbök!
+• Példa:  naiv mátrix szorzás (800x800)
+          különböző index sorrenddel
+                 minden mátrix sorfolytonosan van tárolva:
+
+                                         𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑗𝑘   1.82 sec
+                                         𝐷𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑘𝑗   0.69 sec
+                                         𝐸𝑖𝑘 = 𝐴𝑗𝑖 𝐵𝑗𝑘   6.45 sec
+                                         𝐹𝑘𝑖 = 𝐴𝑗𝑖 𝐵𝑗𝑘   6.77 sec
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              80
+
+========== 81. oldal ==========
+
+Optimalizációk - memória
+Több dimenziós tömbök!
+• Példa:  naiv 3-as tenzor – mátrix szorzás (400x400x400)
+          különböző index sorrenddel
+          most is sorfolytonos a tárolás:
+
+                                         𝐶𝑖𝑗𝑘 = 𝐴𝑖𝑗𝑙 𝐵𝑘𝑙
+                                         𝐷𝑖𝑗𝑘 = 𝐴𝑖𝑗𝑙 𝐵𝑙𝑘
+                                         𝐸𝑖𝑗𝑘 = 𝐴𝑖𝑙𝑗 𝐵𝑘𝑙
+                                         𝐹𝑖𝑗𝑘 = 𝐴𝑖𝑙𝑗 𝐵𝑙𝑘
+                                         𝐺𝑖𝑗𝑘 = 𝐴𝑙𝑖𝑗 𝐵𝑘𝑙
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                      81
+
+========== 82. oldal ==========
+
+Optimalizációk - memória
+Több dimenziós tömbök!
+• Példa:  naiv 3-as tenzor – mátrix szorzás (400x400x400)
+          különböző index sorrenddel
+          most is sorfolytonos a tárolás:
+
+                                         𝐶𝑖𝑗𝑘 = 𝐴𝑖𝑗𝑙 𝐵𝑘𝑙   15 sec
+                                         𝐷𝑖𝑗𝑘 = 𝐴𝑖𝑗𝑙 𝐵𝑙𝑘   55 sec
+                                         𝐸𝑖𝑗𝑘 = 𝐴𝑖𝑙𝑗 𝐵𝑘𝑙   51 sec
+                                         𝐹𝑖𝑗𝑘 = 𝐴𝑖𝑙𝑗 𝐵𝑙𝑘   92 sec
+                                         𝐺𝑖𝑗𝑘 = 𝐴𝑙𝑖𝑗 𝐵𝑘𝑙   64 sec
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              82
+
+========== 83. oldal ==========
+
+Optimalizációk
+
+
+A továbbiakban két példán részletesen szemléltetjük az
+optimalizációs szempontokat:
+
+• Mátrix-mátrix szorzás
+
+• N-test szimuláció
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                   83
+
+========== 84. oldal ==========
+
+Mátrix-mátrix szorzás
+A naiv implementáció:
+
+for( int i=0; i<N; ++i )
+{
+       for( int j=0; j<N; ++j )
+       {
+              double sum = 0.0;
+              for( int k=0; k<N; ++k )
+              {
+                     sum += A[i*N+k] * B[k*N+j];
+              }
+              C[i*N+j] = sum;
+       }
+}
+
+Berényi Dániel – Nagy-Egri Máté Ferenc             84
+
+========== 85. oldal ==========
+
+Mátrix-mátrix szorzás
+A naiv implementáció:
+                                         Láttuk, hogy az ideális a
+for( int i=0; i<N; ++i )                 sorfolytonos olvasás, ezért ha
+{                                        lehet B-t érdemes transzponálni:
+       for( int j=0; j<N; ++j )          B[j*N+k]
+       {
+              double sum = 0.0;
+              for( int k=0; k<N; ++k )
+              {
+                     sum += A[i*N+k] * B[k*N+j];
+              }
+              C[i*N+j] = sum;
+       }
+}
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                      85
+
+========== 86. oldal ==========
+
+Mátrix-mátrix szorzás
+A naiv megoldás hozzáférési mintázata ilyen:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc         86
+
+========== 87. oldal ==========
+
+Mátrix-mátrix szorzás
+A naiv megoldás hozzáférési              Azonban a blokkosított elérés
+mintázata ilyen:                         sokkal hatékonyabb:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   87
+
+========== 88. oldal ==========
+
+Mátrix-mátrix szorzás
+for(int bi=0; bi<Bs; ++bi){ //block index 1
+  for(int bj=0; bj<Bs; ++bj){ //block index 2
+    for(int bk=0; bk<Bs; ++bk){ //block index 3
+      auto i0 = bi * b; auto j0 = bj * b; auto k0 = bk * b;
+      for(int i=0; i<b; ++i ){ auto ii = i0 + i;
+        for(int j=0; j<b; ++j ){ auto jj = j0 + j; double sum = 0.0;
+          for(int k=0; k<b; ++k ){
+            sum += A[i*N+k0+k] * B[(k0+k)*N+j];
+          }
+          C[ii*N+jj] += sum;
+        }
+      }
+    }
+  }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                                 88
+
+========== 89. oldal ==========
+
+Mátrix-mátrix szorzás
+Időzítések: windows, clang, N = 1024
+
+
+                            𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑗𝑘   36.4 sec
+
+                            𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑘𝑗   1.49 sec
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                 89
+
+========== 90. oldal ==========
+
+Mátrix-mátrix szorzás
+                                                  𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑗𝑘     𝐶𝑖𝑘 = 𝐴𝑖𝑗 𝐵𝑘𝑗
+                                  Blokk méret
+Időzítések:                                          Idő [s]           Idő [s]
+windows, clang,             1                   66                6.7
+N = 1024                    2                   16.1              1.7
+                            4                   5.9               1.8
+                            8                   2.4               1.6
+                            16                  2.9               1.3
+                            32                  2.7               1.01
+                            64                  2.3               0.93
+                            128                 2.6               0.75
+                            256                 2.8               0.69
+                            512                 15.2              1.49
+                            1024 (ez a naiv)    36.4              1.48
+Berényi Dániel – Nagy-Egri Máté Ferenc                                              90
+
+========== 91. oldal ==========
+
+Mátrix-mátrix szorzás
+Időzítések: windows, msvc, N = 1024, 1023, 1025
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc            91
+
+========== 92. oldal ==========
+
+Mátrix-mátrix szorzás
+Időzítések: windows, msvc, N = 1024, 1023, 1025
+    N = 1024          Idő [s]            N = 1023      Idő [s]   N = 1025      Idő [s]
+    Blokk méret                          Blokk méret             Blokk méret
+    1                 74                 1             10.4      1             10.9
+    2                 17.1               3             2.8       5             2.1
+    4                 5.8                11            1.8       25            1.8
+    8                 2.7                13            1.7       41            1.7
+    16                2.9                33            1.8       205           2.6
+    32                2.7                93            2.7       1025          8.5
+    64                2.48               341           2.9
+    128               2.6                1023          6.8
+    256               2.6
+    512               15.5
+Berényi
+    1024Dániel – Nagy-Egri
+                       36.1Máté Ferenc                                                   92
+
+========== 93. oldal ==========
+
+Mátrix-mátrix szorzás
+
+
+Ubuntu
+g++ 11 -O3
+
+
+double elemek
+
+AMD
+Ryzen 7
+8845HS
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   93
+
+========== 94. oldal ==========
+
+Mátrix-mátrix szorzás
+Mi folyik itt?
+
+Miért tart tovább lényegesen az 1024-es méretű mátrix szorzás?
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                           94
+
+========== 95. oldal ==========
+
+Mátrix-mátrix szorzás
+Mi folyik itt?
+
+Miért tart tovább lényegesen az 1024-es méretű mátrix szorzás?
+
+
+
+A válasz a cache működésében rejlik...
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                           95
+
+========== 96. oldal ==========
+
+Mátrix-mátrix szorzás
+• A cache nem egy sima random hozzáférésű memória, line-okra
+  van osztva. Egy line pl. 64 byte
+
+• Amikor az adat tárolásra kerül a cache-ben, a címének
+  végéből képződik az index, hogy melyik line-ra kerül
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                         96
+
+========== 97. oldal ==========
+
+Mátrix-mátrix szorzás
+• A cache nem egy sima random hozzáférésű memória, line-okra
+  van osztva. Egy line pl. 64 byte
+
+• Amikor az adat tárolásra kerül a cache-ben, a címének
+  végéből képződik az index, hogy melyik line-ra kerül
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                         97
+
+========== 98. oldal ==========
+
+Mátrix-mátrix szorzás
+• Ha két olyan cím érkezik egymás után a cache-be, amik között
+  az eltérés nem látszik az alsó pár biten, akkor azok ugyan arra
+  a line-ra kerülnek:
+
+
+
+
+                                         +16
+                                         (+10000b)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              98
+
+========== 99. oldal ==========
+
+Mátrix-mátrix szorzás
+• Ha két olyan cím érkezik egymás után a cache-be, amik között
+  az eltérés nem látszik az alsó pár biten, akkor azok ugyan arra
+  a line-ra kerülnek
+
+
+
+• Az új adat annak ellenére írja felül a régit, hogy bőven lenne
+  hely másik lineon...                               További olvasnivaló
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                     99
+
+========== 100. oldal ==========
+
+Optimalizációk - memória
+
+
+
+
+További tippek optimalizációkra a memóriával kapcsolatban
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                      100
+
+========== 101. oldal ==========
+
+Optimalizációk - memória
+Ha lehet, fordítás időben ismert méreteket használjunk!
+
+Példa: 3 dimenziós tömb indexelés
+
+offset = ((((i*Nj)+j)*Nk)+k)
+
+Ha Nj és Nk nem ismert fordítási időben, akkor plussz
+műveletek kellenek, hogy betöltsük őket.
+
+Szemben, ha bele vannak fordítva a kódba, akkor sokkal
+olcsóbbak!
+Berényi Dániel – Nagy-Egri Máté Ferenc                    101
+
+========== 102. oldal ==========
+
+Optimalizációk - memória
+Ha lehet, fordítás időben ismert méreteket használjunk!
+
+Példa: 3 dimenziós tömb indexelés
+
+offset = ((((i*Nj)+j)*Nk)+k)
+
+Ni = 256, Nj = 256, Nk = 1024, elemek összege 3-as ciklussal:
+
+Statikus méretek esetén:                 172 ms
+                                                  MSVC, windows
+Dinamikus méretekkel:                    389 ms
+Berényi Dániel – Nagy-Egri Máté Ferenc                            102
+
+========== 103. oldal ==========
+
+Optimalizációk - memória
+
+Ha nagyon sokdimenziós adatunk van, és nagyon sokszor kell
+újraolvasni, tipikusan a csúszó ablakos eljárásoknál, pl.:
+• Konvolúció
+• Véges differencia sémák
+• Szomszédokra hivatkozó rács számolások
+
+
+
+Akkor érdemes lehet rész blokkokat kimásolni egy átmeneti
+tömbbe, hogy a stride méret csökkenjen a dimenziók mentén
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                       103
+
+========== 104. oldal ==========
+
+Optimalizációk - memória
+Ha bonyodalmas az index számítás, akkor amit lehet végezzünk el minél
+kintebbi ciklusban:
+for(int i=0; i<b; ++i )
+{
+  auto ii = i0 + i;
+  for(int j=0; j<b; ++j )
+  {
+    auto jj = j0 + j; double sum = 0.0;
+    for(int k=0; k<b; ++k )
+    {
+      sum += A[i*N+k0+k] * B[(k0+k)*N+j];
+    }
+    C[ii*N+jj] += sum;
+  }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  104
+
+========== 105. oldal ==========
+
+Optimalizációk - memória
+Ha bonyodalmas az index számítás, akkor amit lehet végezzünk el minél
+kintebbi ciklusban:
+for(int i=0; i<b; ++i )
+{                               Ezek változatlanok a belső ciklusban
+  auto ii = i0 + i;
+  for(int j=0; j<b; ++j )       Pár % nyerhető ezzel is
+  {                             (minél komplexebb a számítás, annál több)
+    auto jj = j0 + j; double sum = 0.0;
+    for(int k=0; k<b; ++k )
+    {
+      sum += A[i*N+k0+k] * B[(k+k0)*N+j];
+    }
+    C[ii*N+jj] += sum;
+  }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                                      105
+
+========== 106. oldal ==========
+
+N-test szimuláció
+
+
+
+A fizikában igen gyakoriak párkölcsönhatású N-test szimulációk
+
+Itt is van mit optimalizálni☺
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                           106
+
+========== 107. oldal ==========
+
+N-test szimuláció
+
+Két tömegpont gravitációs kölcsönhatása:
+
+                                     −𝐺𝑚1 𝑚2 𝑟Ԧ1 − 𝑟Ԧ2
+                                𝐹Ԧ =
+                                        𝑟Ԧ1 − 𝑟Ԧ2 3
+
+Ezt fel kell összegezni az eredő erőhöz és később a lépétetőben
+(itt most egy egyszerű Euler) használjuk:
+                                                   1
+                             𝑟Ԧ𝑛+1 = 𝑟Ԧ𝑛 + 𝑣Ԧ𝑛 ∆𝑡 + 𝑎Ԧ 𝑛 ∆𝑡 2
+                                                   2
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                            107
+
+========== 108. oldal ==========
+
+N-test szimuláció
+
+Megint kell egy részecske osztály:
+
+struct particle
+{
+     double mass;
+     std::array<double, 3> pos;
+     std::array<double, 3> v;
+     std::array<double, 3> f;//ez lesz az eredő erő
+};
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                108
+
+========== 109. oldal ==========
+
+N-test szimuláció
+Az erőhöz kell távolság.
+A leggyakoribb, ahogy naivan megírná az ember:
+
+
+
+
+particle p1, p2;
+double d = std::pow( std::pow(p1.pos[0] – p2.pos[0], 2) +
+                     std::pow(p1.pos[1] – p2.pos[1], 2) +
+                     std::pow(p1.pos[2] – p2.pos[2], 2), 0.5);
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                           109
+
+========== 110. oldal ==========
+
+N-test szimuláció
+Az erőhöz kell távolság.
+A leggyakoribb, ahogy naivan megírná az ember:
+
+
+                                         Bár az ember elvárná, de nem minden fordító
+                                         optimalizálja ki a speciális kitevőket...
+
+
+particle p1, p2;
+double d = std::pow( std::pow(p1.pos[0] – p2.pos[0], 2) +
+                     std::pow(p1.pos[1] – p2.pos[1], 2) +
+                     std::pow(p1.pos[2] – p2.pos[2], 2), 0.5);
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                                 110
+
+========== 111. oldal ==========
+
+N-test szimuláció
+Az erőhöz kell távolság.
+
+Érdemes bevezetni a négyzetre emelés függvényt:
+
+template<typename T>
+auto sq( T const& x ){ return x*x; }
+
+particle p1, p2;
+double d = std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                      sq(p1.pos[1] – p2.pos[1]) +
+                      sq(p1.pos[2] – p2.pos[2]) );
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc               111
+
+========== 112. oldal ==========
+
+N-test szimuláció
+Az erőhöz kell távolság.
+
+Érdemes bevezetni a négyzetre emelés függvényt:
+
+template<typename T>
+auto sq( T const& x ){ return x*x; }
+                                         Így a kód is jobban olvasható
+
+particle p1, p2;
+double d = std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                      sq(p1.pos[1] – p2.pos[1]) +
+                      sq(p1.pos[2] – p2.pos[2]) );
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   112
+
+========== 113. oldal ==========
+
+N-test szimuláció
+                                       𝑟Ԧ1 −𝑟Ԧ2
+De... Igazából nem is ez kell, hanem:
+                                      𝑟Ԧ1 −𝑟Ԧ2 3
+particle p1, p2;
+double fx =
+(p1.pos[0] – p2.pos[0]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+double fy =
+(p1.pos[1] – p2.pos[1]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                  113
+
+========== 114. oldal ==========
+
+N-test szimuláció
+                                       𝑟Ԧ1 −𝑟Ԧ2
+De... Igazából nem is ez kell, hanem:              template<typename T>
+                                      𝑟Ԧ1 −𝑟Ԧ2 3   auto cube( T const& x )
+                                                   {
+particle p1, p2;                                          return x*x*x;
+double fx =                                        }
+(p1.pos[0] – p2.pos[0]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+double fy =
+(p1.pos[1] – p2.pos[1]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       114
+
+========== 115. oldal ==========
+
+N-test szimuláció
+                                       𝑟Ԧ1 −𝑟Ԧ2
+De... Igazából nem is ez kell, hanem:
+                                      𝑟Ԧ1 −𝑟Ԧ2 3
+particle p1, p2;
+                                               Most viszont kétszer osztunk
+double fx =                                    ugyan azzal! Emeljük ki!
+(p1.pos[0] – p2.pos[0]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+double fy =
+(p1.pos[1] – p2.pos[1]) / cube(
+            std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                       sq(p1.pos[1] – p2.pos[1]) +
+                       sq(p1.pos[2] – p2.pos[2]) ) );
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                        115
+
+========== 116. oldal ==========
+
+N-test szimuláció
+
+                𝑟Ԧ1 −𝑟Ԧ2
+Ezt számoljuk:
+               𝑟Ԧ1 −𝑟Ԧ2 3
+
+particle p1, p2;
+double factor = cube(
+           std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                      sq(p1.pos[1] – p2.pos[1]) +
+                      sq(p1.pos[2] – p2.pos[2]) ) );
+double fx = (p1.pos[0] – p2.pos[0]) / factor;
+double fy = (p1.pos[1] – p2.pos[1]) / factor;
+double fz = (p1.pos[2] – p2.pos[2]) / factor;
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                 116
+
+========== 117. oldal ==========
+
+N-test szimuláció
+
+                𝑟Ԧ1 −𝑟Ԧ2
+Ezt számoljuk:
+               𝑟Ԧ1 −𝑟Ԧ2 3
+                                         A különbségek még mindig
+                                         kétszer vannak!
+particle p1, p2;
+double factor = cube(
+           std::sqrt( sq(p1.pos[0] – p2.pos[0]) +
+                      sq(p1.pos[1] – p2.pos[1]) +
+                      sq(p1.pos[2] – p2.pos[2]) ) );
+double fx = (p1.pos[0] – p2.pos[0]) / factor;
+double fy = (p1.pos[1] – p2.pos[1]) / factor;
+double fz = (p1.pos[2] – p2.pos[2]) / factor;
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              117
+
+========== 118. oldal ==========
+
+N-test szimuláció
+                𝑟Ԧ1 −𝑟Ԧ2
+Ezt számoljuk:
+               𝑟Ԧ1 −𝑟Ԧ2 3
+
+
+
+particle p1, p2;
+double dx = p1.pos[0] – p2.pos[0];
+double dy = p1.pos[1] – p2.pos[1];
+double dz = p1.pos[2] – p2.pos[2];
+double factor = cube( std::sqrt( sq(dx) + sq(dy) + sq(dz) ) );
+double fx = dx / factor;
+double fy = dy / factor;
+double fz = dz / factor;
+Berényi Dániel – Nagy-Egri Máté Ferenc                           118
+
+========== 119. oldal ==========
+
+N-test szimuláció
+                𝑟Ԧ1 −𝑟Ԧ2
+Ezt számoljuk:
+               𝑟Ԧ1 −𝑟Ԧ2 3
+
+
+
+particle p1, p2;
+double dx = p1.pos[0] – p2.pos[0];
+double dy = p1.pos[1] – p2.pos[1];
+double dz = p1.pos[2] – p2.pos[2];
+double factor = cube( std::sqrt( sq(dx) + sq(dy) + sq(dz) ) );
+double fx = dx / factor;
+double fy = dy / factor;               Az osztás drága!
+double fz = dz / factor;
+Berényi Dániel – Nagy-Egri Máté Ferenc                           119
+
+========== 120. oldal ==========
+
+N-test szimuláció
+                𝑟Ԧ1 −𝑟Ԧ2
+Ezt számoljuk:
+               𝑟Ԧ1 −𝑟Ԧ2 3
+
+
+
+particle p1, p2;
+double dx = p1.pos[0] – p2.pos[0];
+double dy = p1.pos[1] – p2.pos[1];
+double dz = p1.pos[2] – p2.pos[2];
+double factor = 1. / cube( std::sqrt( sq(dx)+sq(dy)+sq(dz) ) );
+double fx = dx * factor;
+double fy = dy * factor;            Más lesz a kerekítés!
+double fz = dz * factor;
+Berényi Dániel – Nagy-Egri Máté Ferenc                            120
+
+========== 121. oldal ==========
+
+N-test szimuláció
+                                              𝑟1 −𝑟2
+Maga az erő még pár faktorral több: −𝐺𝑚1 𝑚2            3
+                                              𝑟1 −𝑟2
+
+
+
+particle p1, p2;
+double dx = p1.pos[0] – p2.pos[0];
+double dy = p1.pos[1] – p2.pos[1];
+double dz = p1.pos[2] – p2.pos[2];
+double factor = 1. / cube( std::sqrt( sq(dx)+sq(dy)+sq(dz) ) );
+double fx = dx * factor;
+double fy = dy * factor;
+double fz = dz * factor;
+Berényi Dániel – Nagy-Egri Máté Ferenc                            121
+
+========== 122. oldal ==========
+
+N-test szimuláció
+                                                 𝑟1 −𝑟2
+Maga az erő még pár faktorral több: −𝐺𝑚1 𝑚2               3
+                                                𝑟1 −𝑟2
+
+
+                                         Ezek is közös faktorok
+particle p1, p2;                         mindegyik koordinátához
+double dx = p1.pos[0] – p2.pos[0];
+double dy = p1.pos[1] – p2.pos[1];
+double dz = p1.pos[2] – p2.pos[2];
+double factor = -G * p1.mass * p2.mass
+                  / cube( std::sqrt( sq(dx)+sq(dy)+sq(dz) ) );
+double fx = dx * factor;
+double fy = dy * factor;
+double fz = dz * factor;
+Berényi Dániel – Nagy-Egri Máté Ferenc                             122
+
+========== 123. oldal ==========
+
+N-test szimuláció
+Az erő számolás végül kb. így nézhet ki:
+std::array<double, 3> calculate_force(const particle& p1,
+                                      const particle& p2)
+{
+   std::array<double, 3> dr
+   { p1.pos[0] – p2.pos[0], p1.pos[1] – p2.pos[1],
+     p1.pos[2] – p2.pos[2] };
+
+    double d = std::sqrt( sq(dr[0]) + sq(dr[1]) + sq(dr[2]) );
+    double f = -G * p1.mass * p2.mass / cube(d);
+    return { f * dr[0], f * dr[1], f * dr[2] };
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                           123
+
+========== 124. oldal ==========
+
+N-test szimuláció
+Teljesen hasonló gondolatmenettel az időléptetés:
+void forward_euler(particle& part, const double& dt){
+   auto dt_per_m = dt / part.mass;
+   auto half_dt_sq_per_m = 0.5 * dt_per_m * dt;
+
+    part.pos[0] += part.v[0] * dt + part.f[0] * half_dt_sq_per_m;
+    part.pos[1] += part.v[1] * dt + part.f[1] * half_dt_sq_per_m;
+    part.pos[2] += part.v[2] * dt + part.f[2] * half_dt_sq_per_m;
+
+    part.v[0] += part.f[0] * dt_per_m;
+    part.v[1] += part.f[1] * dt_per_m;
+    part.v[2] += part.f[2] * dt_per_m;
+    part.f = { 0.0, 0.0, 0.0 };
+}
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              124
+
+========== 125. oldal ==========
+
+N-test szimuláció
+Teljesen hasonló gondolatmenettel az időléptetés:
+                                               Figyelem!
+void forward_euler(particle& part, const double& dt){
+   auto dt_per_m = dt / part.mass;
+                                             Gyakori hiba!
+   auto half_dt_sq_per_m = 0.5 * dt_per_m * dt;
+
+    part.pos[0] += part.v[0] * dt + part.f[0] * half_dt_sq_per_m;
+    part.pos[1] += part.v[1] * Amikor  módosítunk
+                                dt + part.f[1]     egy értéket a léptetéskor,
+                                               * half_dt_sq_per_m;
+    part.pos[2] += part.v[2] * ellenőrizzük, hogy
+                                dt + part.f[2]    egy későbbi komponens
+                                               * half_dt_sq_per_m;
+                                     nem használja-e a RÉGI értéket!
+    part.v[0] += part.f[0] * dt_per_m;
+    part.v[1] += part.f[1] * dt_per_m;
+                               Pl. ha itt most először a sebességeket
+    part.v[2] += part.f[2] * dt_per_m;
+    part.f = { 0.0, 0.0, 0.0 };léptetnénk és utána a pozíciókat,
+}                                    az hibás lenne!
+Berényi Dániel – Nagy-Egri Máté Ferenc                                          125
+
+========== 126. oldal ==========
+
+N-test szimuláció
+
+Megjegyzések:
+• Az itt bemutatott átrendezéseket a fordító vagy megcsinálja,
+  vagy nem.
+ Ha eleve átrendezve írjuk fel, akkor valószínűleg jobb eredményt kapunk
+ (továbbra sem 100%)
+
+• Az átrendezések megváltoztatják a kerekítést!
+  Az esetek eltérhetnek az eredmények utolsó tizedeseiben
+ Mindig legyen elképzelésünk a számok nagyságrendjéről, szélsőséges
+ értékeiről!
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                     126
+
+========== 127. oldal ==========
+
+N-test szimuláció
+Itt lehet játszani a fordítókkal és az optimalizációs kapcsolókkal
+
+Érdemes kipróbálni, hogy mennyi pow hívás illetve sqrt utasítás marad a
+kódban különböző kapcsolók esetén:
+                                                 5000 részecske
+-O0
+-O1                                              ubuntu, g++ 14 –O3
+-O2
+-ffast-math                                      AMD Ryzen 7 8845HS
+-funsafe-math-optimizations
+                                                 Naív:                    1.125 s
+                                                 Optimalizált:            0.06925 s
+                                                 Optimalizált2:           0.06889 s
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                                127
+
+========== 128. oldal ==========
+
+N-test szimuláció
+
+
+Az erőket fel kell összegezni az összes részecske párra...
+
+
+Legyen nekünk egy:
+
+std::vector< particle > particles;
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                       128
+
+========== 129. oldal ==========
+
+N-test szimuláció
+Naiv megoldás: (az erők a léptetésnél ki vannak nullázva!)
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  for(auto it = particles.cbegin(); it != particles.cend(); ++it)
+  {
+    if (IT != it)//önkölcsönhatás nincs!
+    {
+      auto f = calculate_force(*IT, *it);
+      IT->f[0] += f[0];
+      IT->f[1] += f[1];
+      IT->f[2] += f[2];
+    }
+  }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                              129
+
+========== 130. oldal ==========
+
+N-test szimuláció
+Naiv megoldás: (az erők a léptetésnél ki vannak nullázva!)
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  for(auto it = particles.cbegin(); it != particles.cend(); ++it)
+  {
+    if (IT != it)//önkölcsönhatás nincs!
+    {
+      auto f = calculate_force(*IT, *it);
+      IT->f[0] += f[0];                     Probléma: állandóan
+      IT->f[1] += f[1];                     olvassuk és írjuk a távoli
+      IT->f[2] += f[2];
+                                            objektumot a heap-en!
+    }
+  }
+}                                           Ez lassú...
+Berényi Dániel – Nagy-Egri Máté Ferenc                                   130
+
+========== 131. oldal ==========
+
+    N-test szimuláció
+Kevésbé naiv megoldás: (az erők a léptetésnél ki vannak nullázva!)
+
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+  for(auto it = particles.cbegin(); it != particles.cend(); ++it)
+  {
+    if (IT != it)//önkölcsönhatás nincs!
+    {
+       auto f = calculate_force(*IT, *it);
+       force[0] += f[0];
+       force[1] += f[1];                          Használjunk egy lokális
+       force[2] += f[2];                          összegző változót a stack-en!
+    }
+     }
+     IT->f = force;
+}
+    Berényi Dániel – Nagy-Egri Máté Ferenc                                        131
+
+========== 132. oldal ==========
+
+    N-test szimuláció
+Kevésbé naiv megoldás: (az erők a léptetésnél ki vannak nullázva!)
+
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+  for(auto it = particles.cbegin(); it != particles.cend(); ++it)
+  {
+    if (IT != it)//önkölcsönhatás nincs!
+    {
+       auto f = calculate_force(*IT, *it);
+                                                 Nem szerencsés ciklusban
+       force[0] += f[0];                         elágazni...
+       force[1] += f[1];
+       force[2] += f[2];
+    }
+     }
+     IT->f = force;
+}
+    Berényi Dániel – Nagy-Egri Máté Ferenc                                  132
+
+========== 133. oldal ==========
+
+N-test szimuláció
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+  for(auto it = particles.cbegin(); it != IT; ++it)
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  for(auto it = std::next(IT); it != particles.cend(); ++it )
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  IT->f = force;
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                          133
+
+========== 134. oldal ==========
+
+N-test szimuláció
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+  for(auto it = particles.cbegin(); it != IT; ++it)
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  for(auto it = std::next(IT); it != particles.cend(); ++it )
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  IT->f = force;
+}                                         Ketté választottuk a belső ciklust
+Berényi Dániel – Nagy-Egri Máté Ferenc                                         134
+
+========== 135. oldal ==========
+
+N-test szimuláció
+for(auto IT = particles.begin(); IT != particles.end(); ++IT)
+{
+  std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+  for(auto it = particles.cbegin(); it != IT; ++it)
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  for(auto it = std::next(IT); it != particles.cend(); ++it )
+  {
+    auto f = calculate_force( *IT, *it );
+    force[0] += f[0]; force[1] += f[1]; force[2] += f[2];
+  }
+  IT->f = force;
+}                                         Itt lépjük át az önkölcsönhatást
+Berényi Dániel – Nagy-Egri Máté Ferenc                                       135
+
+========== 136. oldal ==========
+
+N-test szimuláció
+
+Ez már nem annyira rossz.
+
+De...
+
+
+A cache-t pont annyira rosszul használjuk, mint a naiv mátrix
+szorzásnál...
+
+A megoldás is ugyan az: blokkosítás!
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                          136
+
+========== 137. oldal ==========
+
+N-test szimuláció
+size_t N = 1024;//block size
+for( auto b = particles.begin(); b != particles.end(); b += N ){
+  for( auto IT = particles.begin(); IT != particles.end(); ++IT ){
+    auto before = intersect( particles.begin(), IT, b, b + N );
+    auto after = intersect( std::next( IT ), particles.end(), b, b + N );
+
+        std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+
+        for( auto it = before.first; it != before.second; ++it )
+        { /*calculate_force( *IT, *it ); accumulate to force*/ }
+        for ( auto it = after.first; it != after.second; ++it )
+        { /*calculate_force( *IT, *it ); accumulate to force*/ }
+
+        IT->f[0] += force[0]; IT->f[1] += force[1]; IT->f[2] += force[2];
+    }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                                      137
+
+========== 138. oldal ==========
+
+N-test szimuláció
+size_t N = 1024;//block size
+for( auto b = particles.begin(); b != particles.end(); b += N ){
+  for( auto IT = particles.begin(); IT != particles.end(); ++IT ){
+    auto before = intersect( particles.begin(), IT, b, b + N );
+    auto after = intersect( std::next( IT ), particles.end(), b, b + N );
+                                                        Itt vágjuk el az önkölcsönhatásnál
+        std::array<double, 3> force{ 0.0, 0.0, 0.0 };
+                                                        a belső ciklust
+        for( auto it = before.first; it != before.second; ++it )
+        { /*calculate_force( *IT, *it ); accumulate to force*/ }
+        for ( auto it = after.first; it != after.second; ++it )
+        { /*calculate_force( *IT, *it ); accumulate to force*/ }
+
+        IT->f[0] += force[0]; IT->f[1] += force[1]; IT->f[2] += force[2];
+    }
+}
+Berényi Dániel – Nagy-Egri Máté Ferenc                                                       138
+
+========== 139. oldal ==========
+
+ N-test szimuláció
+                                                     IT
+A bejárási mintázat tehát ilyesmi:
+
+
+Minden IT részecskéhez a pár másik felét              it
+csak a b blokkon belülről választjuk,   b   before         after
+
+átugorva az önkölcsönhatást.
+
+Így nem csak az IT részecske adatai
+lesznek a cache-ben, hanem nagy
+valószínűséggel a b blokkon belüliek is,
+hiszen b-t léptetjük a legritkábban.
+
+ Berényi Dániel – Nagy-Egri Máté Ferenc                            139
+
+========== 140. oldal ==========
+
+N-test szimuláció
+                                                      IT
+
+
+
+
+A bejárási mintázat tehát                                  it
+                                         b   before             after
+ilyesmi:
+
+
+1 IT-vel később:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  140
+
+========== 141. oldal ==========
+
+N-test szimuláció
+                                                      IT
+
+
+
+
+                                                           it
+A bejárási mintázat tehát
+                                         b   before             after
+ilyesmi:
+
+
+2 IT-vel később:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  141
+
+========== 142. oldal ==========
+
+N-test szimuláció
+                                             IT
+
+
+
+
+                                             before
+A bejárási mintázat tehát                              it
+                                         b    after
+ilyesmi:                                      (üres)
+
+
+
+sok IT-vel később:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                      142
+
+========== 143. oldal ==========
+
+N-test szimuláció
+                                                      IT
+
+
+
+
+Egy másik pillanatkép
+egy blokkal később:
+                                         b   before        it   after
+                                             (üres)
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  143
+
+========== 144. oldal ==========
+
+N-test szimuláció
+
+Az intersect függvény:
+template <typename RndIt>
+std::pair<RndIt, RndIt> intersect( RndIt first1, RndIt last1,
+                                   RndIt first2, RndIt last2 )
+{ //ha nem fed át a két tartomány...
+   if ( ((last2 < first1) || (last1 < first2)) )
+   {
+      return std::make_pair( first1, first1 );//üres tartomány
+   }
+   else{//egyébként a két tartomány metszete az eredmény:
+     return std::make_pair( std::max( first1, first2 ),
+                            std::min( last1 , last2 ) ); }
+}
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                           144
+
+========== 145. oldal ==========
+
+N-test szimuláció
+
+
+
+Továbbá:
+az erő szimmetrikus a részecskékben, elég egyszer számolni
+minden párt!
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                       145
+
+========== 146. oldal ==========
+
+N-test szimuláció
+
+size_t N = 1024;//block size
+for( auto b = particles.begin();
+          b != particles.end(); b += N ){
+    for( auto IT = particles.begin(); IT != particles.end(); ++IT ){
+        auto before = intersect( particles.begin(), IT, b, b + N );
+         for( auto it = before.first; it != before.second; ++it )
+         {
+           auto force = calculate_force( *IT, *it );
+           IT->f[0] += force[0]; IT->f[1] += force[1]; IT->f[2] += force[2];
+           it->f[0] -= force[0]; it->f[1] -= force[1]; it->f[2] -= force[2];
+         }
+    }
+}
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                         146
+
+========== 147. oldal ==========
+
+N-test szimuláció
+                                              IT
+
+
+
+
+                                             it
+A bejárási mintázat most                 b
+                                                   before
+
+annyit változik, hogy az alsó
+háromszöget egyáltalán nem
+érintjük:
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                      147
+
+========== 148. oldal ==========
+
+N-test szimuláció
+
+
+
+
+Fizikailag még el lehet hanyagolni egy küszöb távolságnál
+messzebbi párokat, így az erő számolás egy része megspórolható.
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                            148
+
+========== 149. oldal ==========
+
+N-test szimuláció
+
+
+
+Mennyit jelentenek ezek időben?
+
+
+64k részecskére...
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   149
+
+========== 150. oldal ==========
+
+      N-test szimuláció
+                                             Laptop                                                                                         Szerver
+            250,00                                                                                        140,00
+
+
+
+                                                                                                          120,00
+            200,00
+
+                                                                                                          100,00
+
+
+            150,00
+                                                                                                           80,00
+IDŐ [SEC]
+
+
+
+
+                                                                                              IDŐ [SEC]
+                                                                                                           60,00
+            100,00
+
+
+                                                                                                           40,00
+
+             50,00
+                                                                                                           20,00
+
+
+
+              0,00                                                                                          0,00
+                     naiv       átrendezett if kiemelése   blokkosítás   N^2/2     N^2/2                           naiv       átrendezett   if kiemelése   blokkosítás   N^2/2     N^2/2
+                                                                                 levágással                                                                                      levágással
+
+                            Lenovo Z50-75 Soros    Lenovo Z50-75 Párhuzamos                                               ASUS RS924A-E6 Soros     ASUS RS924A-E6 Párhuzamos
+
+
+
+
+      Berényi Dániel – Nagy-Egri Máté Ferenc                                                                                                                                                  150
+
+========== 151. oldal ==========
+
+ N-test szimuláció
+                             Lenovo Z50-75               ASUS RS924A-E6
+Optimalizáció                             Párhuzamos             Párhuzamos
+                         Soros                         Serial
+                                            (4 szál)              (64 szál)
+naiv                     225s                89s       116s          7s
+
+átrendezett              188s                69s       104s          5s
+
+if kiemelése             185s                69s       108s          5s
+blokkosítás              153s                61s       110s          5s
+N^2/2                    104s                54s        32s          4s
+levágással                50s                38s        15s          2s
+
+ Berényi Dániel – Nagy-Egri Máté Ferenc                                       151
+
+========== 152. oldal ==========
+
+N-test szimuláció
+
+
+
+További optimalizációk az N-test esetére:
+
+
+Térpartícionálás
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc      152
+
+========== 153. oldal ==========
+
+N-test szimuláció
+Térpartícionálás
+
+
+• Osszuk fel a szimulációs teret
+  blokkokra
+• Minden blokkban van egy tömb, ami
+  tárolja a blokkban levő
+  részecskéket
+• Ahogy a részecskék mozognak,
+  frissíteni kell a blokkok tartalmát
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   153
+
+========== 154. oldal ==========
+
+N-test szimuláció
+Térpartícionálás
+
+
+Előny:
+• Egzakt kölcsönhatás csak néhány blokk
+  távolságig
+• Távolabb csak a tömegközéppontok
+  hatnak kölcsön (multipól sorfejtés)
+Hátrány:
+• Pontosság vesztés
+• Meg is kell írni☺
+
+Berényi Dániel – Nagy-Egri Máté Ferenc    154
+
+========== 155. oldal ==========
+
+N-test szimuláció
+Térpartícionálás
+
+
+További előnyök:
+• A blokkokon belül nő az
+  adatlokalitás, jobb lesz a cache
+  kihasználtság
+
+
+• Könnyű párhuzamosítani
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   155
+
+========== 156. oldal ==========
+
+N-test szimuláció
+
+Egy szimulációs lépés (N_cell = 30^2, N_part = N_total / N_cell):
+1. Részecskék beosztása a cellákba (𝑁𝑐𝑒𝑙𝑙 𝑁𝑝𝑎𝑟𝑡 )
+                              2
+2. Cellán belüli erők (𝑁𝑐𝑒𝑙𝑙 𝑁𝑝𝑎𝑟𝑡 /2)
+                                                     2
+3. A legközelebbi cellák között egzakt erők (4𝑁𝑐𝑒𝑙𝑙 𝑁𝑝𝑎𝑟𝑡 /2)
+4. Tömegközépponti átlagok számolása (𝑁𝑐𝑒𝑙𝑙 𝑁𝑝𝑎𝑟𝑡 )
+                                                 2
+5. Cellák kölcsönhatása az átlagokon keresztül (𝑁𝑐𝑒𝑙𝑙 )
+6. Idő léptetés (𝑁𝑐𝑒𝑙𝑙 𝑁𝑝𝑎𝑟𝑡 )
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                              156
+
+========== 157. oldal ==========
+
+N-test szimuláció
+
+Egy szimulációs lépés (N_cell = 30^2, N_part = 25000 / N_cell):
+1. Részecskék beosztása a cellákba                      1 ms (2%)
+2. Cellán belüli erők                                   5.5 ms (11%)
+3. A legközelebbi cellák között egzakt erők             33 ms (67%)
+4. Tömegközépponti átlagok számolása                    1.3 ms (3%)
+5. Cellák kölcsönhatása az átlagokon keresztül          7.4 ms (15%)
+6. Idő léptetés                                         0.8 ms (1.7%)
+                                    Összesen:           49 ms
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                  157
+
+========== 158. oldal ==========
+
+Optimalizációk
+
+
+
+
+Még pár apróság...
+
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc   158
+
+========== 159. oldal ==========
+
+Optimalizációk
+Érdemes figyelni a struktúrák elemeinek sorrendjére:
+A nagy méretű elemek általában 16-32-64 byte határokra vannak igazítva.
+A kis méretű elemek ezt elrontják, a fordító paddingot rak be, nem lesz
+hatékony a memória és cache elérés...
+struct particle         ROSSZ
+                                         struct particle         Jó
+{                                        {
+   std::array<double, 3> pos;               std::array<double, 3> pos;
+   bool bActive                             std::array<double, 3> v;
+   std::array<double, 3> v;                 double mass;
+   double mass;                             bool bActive
+};                                       };
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                    159
+
+========== 160. oldal ==========
+
+Optimalizációk
+Érdemes figyelni a struktúrák elemeinek sorrendjére:
+Az objektum címe az első elemre mutat (általában), ezért célszerű a gyakran
+használt elemeket tenni előre, a ritkábban használtakat hátrébb, hogy
+valószínűbben legyenek cacheban a gyakran kellő részek.
+struct particle         ROSSZ
+                                         struct particle         Jó
+{                                        {
+   std::array<double, 3> pos;               std::array<double, 3> pos;
+   bool bActive                             std::array<double, 3> v;
+   std::array<double, 3> v;                 double mass;
+   double mass;                             bool bActive
+};                                       };
+
+
+
+Berényi Dániel – Nagy-Egri Máté Ferenc                                        160
+
+========== 161. oldal ==========
+
+ Optimalizációk
+
+
+• Ha több ÉS-elt feltételünk van és sejtjük, hogy melyik milyen
+  gyakran igaz, akkor rendezzük őket úgy, hogy a leggyakrabban
+  hamis legyen elöl (VAGY esetén fordítva)
+
+                     Általában hamis                     Majdnem mindig igaz
+
+
+if( cond1() && cond2() && cond3() ){ ... }
+
+Az ÉS és VAGY rövidrezártan értékelődik ki C++-ban:
+Ha az első hamis, akkor a cond2(), cond3() meg sem hívódik!
+
+ Berényi Dániel – Nagy-Egri Máté Ferenc                                        161
