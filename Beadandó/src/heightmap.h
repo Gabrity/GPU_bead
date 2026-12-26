@@ -4,12 +4,14 @@
 #include <vector>
 
 struct Heightmap {
+    std::vector<float> h;
     int width = 0;
     int height = 0;
-    std::vector<float> h;  // row-major, h[y * width + x], in meters
     float minValue = 0.0f;
     float maxValue = 0.0f;
 };
+
+Heightmap makeSampleHeightmap();
 
 // Text format: values separated by whitespace, rows separated by line breaks.
 // Empty lines are skipped, so both single and double line breaks between rows work.

@@ -1,67 +1,55 @@
 #include "heightmap.h"
 
 #include <algorithm>
-#include <charconv>
-#include <cstdio>
-#include <memory>
+#include <fstream>
+#include <sstream>
 
-namespace {
-
-bool readFile(const std::string& path, std::string& data, std::string& error)
+Heightmap makeSampleHeightmap()
 {
-    std::unique_ptr<FILE, int (*)(FILE*)> f(std::fopen(path.c_str(), "rb"), std::fclose);
-    if (!f) {
-        error = "cannot open file: " + path;
-        return false;
-    }
-    std::fseek(f.get(), 0, SEEK_END);
-    long size = std::ftell(f.get());
-    std::fseek(f.get(), 0, SEEK_SET);
-    if (size < 0) {
-        error = "cannot determine file size: " + path;
-        return false;
-    }
-    data.resize(static_cast<size_t>(size));
-    if (std::fread(data.data(), 1, data.size(), f.get()) != data.size()) {
-        error = "read error: " + path;
-        return false;
-    }
-    return true;
+    Heightmap map;
+    map.width = 10;
+    map.height = 10;
+    map.h = {
+        100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+        100, 110, 120, 130, 140, 140, 130, 120, 110, 100,
+        100, 120, 140, 160, 180, 180, 160, 140, 120, 100,
+        100, 130, 160, 190, 220, 220, 190, 160, 130, 100,
+        100, 140, 180, 220, 300, 300, 220, 180, 140, 100,
+        100, 140, 180, 220, 300, 300, 220, 180, 140, 100,
+        100, 130, 160, 190, 220, 220, 190, 160, 130, 100,
+        100, 120, 140, 160, 180, 180, 160, 140, 120, 100,
+        100, 110, 120, 130, 140, 140, 130, 120, 110, 100,
+        100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    };
+    auto mm = std::minmax_element(map.h.begin(), map.h.end());
+    map.minValue = *mm.first;
+    map.maxValue = *mm.second;
+    return map;
 }
-
-inline bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
-
-}  // namespace
 
 bool loadHeightmap(const std::string& path, Heightmap& out, std::string& error)
 {
-    std::string data;
-    if (!readFile(path, data, error)) return false;
+    std::ifstream file(path);
+    if (!file) {
+        error = "cannot open file: " + path;
+        return false;
+    }
 
     out = Heightmap();
-    const char* p = data.data();
-    const char* end = p + data.size();
+    std::string line;
     int rows = 0;
     int cols = 0;
 
-    while (p < end) {
-        const char* lineEnd = static_cast<const char*>(std::memchr(p, '\n', end - p));
-        if (!lineEnd) lineEnd = end;
-
+    while (std::getline(file, line)) {
+        std::istringstream row(line);
         int count = 0;
-        const char* q = p;
-        while (q < lineEnd) {
-            while (q < lineEnd && isSpace(*q)) ++q;
-            if (q == lineEnd) break;
-
+        while (row >> std::ws && !row.eof()) {
             float v;
-            auto res = std::from_chars(q, lineEnd, v);
-            if (res.ec != std::errc()) {
+            if (!(row >> v)) {
                 error = "invalid number in row " + std::to_string(rows + 1);
                 return false;
             }
             out.h.push_back(v);
-            q = res.ptr;
             ++count;
         }
 
@@ -75,7 +63,11 @@ bool loadHeightmap(const std::string& path, Heightmap& out, std::string& error)
             }
             ++rows;
         }
-        p = lineEnd + 1;
+    }
+
+    if (file.bad()) {
+        error = "read error: " + path;
+        return false;
     }
 
     if (rows == 0) {
