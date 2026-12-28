@@ -17,7 +17,5 @@ endif()
 add_library(heightmap STATIC src/heightmap.cpp)
 target_include_directories(heightmap PUBLIC src)
 
-add_executable(cuda_hello src/hello.cu)
-
-add_executable(contours src/main.cpp)
+add_executable(contours src/main.cpp src/gpu_test.cu)
 target_link_libraries(contours PRIVATE heightmap)

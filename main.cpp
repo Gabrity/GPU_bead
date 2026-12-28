@@ -129,16 +129,10 @@ int runGpuTest()
 
 }  // namespace
 
-int main(int argc, char** argv)
+int main()
 {
-    if (argc == 2 && std::string(argv[1]) == "--gpu") return runGpuTest();
-    if (argc != 1) {
-        std::fprintf(stderr, "usage: %s [--gpu]\n", argv[0]);
-        return 1;
-    }
-
     Heightmap map = makeSampleHeightmap();
     std::printf("sample: %d x %d, min %.3f m, max %.3f m\n", map.width, map.height,
                 map.minValue, map.maxValue);
-    return 0;
+    return runGpuTest();
 }

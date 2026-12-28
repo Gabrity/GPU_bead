@@ -20,13 +20,16 @@ A konfigurálást (`cmake -S . -B build ...`) elég egyszer lefuttatni, utána a
 Munkakönyvtár: `Beadandó\`
 
 ```powershell
-.\build\contours.exe .\heightmaps_for_contours\hdata2.txt
-.\build\contours.exe .\heightmaps_for_contours\hdata.txt
+.\build\contours.exe
 ```
 
-Várt kimenet: a térkép mérete, min/max magassága és a beolvasási idő.
-- `hdata2.txt`: 250 x 250, 769.488–1791.370 m
-- `hdata.txt`: 1650 x 2244, 437.524–1791.610 m
+Várt kimenet: a beépített minta adatai (`10 x 10`, 100–300 m), majd a CUDA-eszköz adatai és nyolc `Hello from GPU thread ...` sor. A szálak sorainak sorrendje változhat.
+
+A program a beépített mintát használja és automatikusan elindítja a GPU-tesztet. CUDA-hiba esetén hibaüzenetet ad és nem nulla státusszal tér vissza.
+
+## Egyfájlos futtatás
+
+A gyökérben lévő `main.cpp` az egyfájlos változat, online CUDA-futtatóba feltölthető. Argumentum nélkül indítva ugyanúgy megjeleníti a mintát és futtatja a GPU-tesztet. Szimulációs környezetben a sikeres futás nem feltétlenül bizonyítja valódi GPU használatát.
 
 ## Hibaelhárítás
 - Ha az `nvcc` nem található, nyiss új ablakot, vagy töltsd be a PATH-ot az adott ablakba:
