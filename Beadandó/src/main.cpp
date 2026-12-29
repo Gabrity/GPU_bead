@@ -7,6 +7,7 @@
 
 void countSegmentsPerCell(const float* heights, int width, int height,
                    int firstLevel, int lastLevel, int* counts);
+void scanCounts(const int* counts, int* offsets, int count);
 
 int main()
 {
@@ -31,7 +32,6 @@ int main()
     cudaMalloc(&gpuCountsPerCell, cellCount * sizeof(int));
     countSegmentsPerCell(gpuHeights, map.width, map.height, firstLevel, lastLevel, gpuCountsPerCell);
 
-    //copy back result
     std::vector<int> countsPerCell(cellCount);
     cudaMemcpy(countsPerCell.data(), gpuCountsPerCell, cellCount * sizeof(int), cudaMemcpyDeviceToHost);
 
@@ -43,6 +43,25 @@ int main()
         std::printf("\n");
     }
 
+    //scan
+    int* gpuOffsets = nullptr;
+    cudaMalloc(&gpuOffsets, cellCount * sizeof(int));
+
+    scanCounts(gpuCountsPerCell, gpuOffsets, cellCount);
+    
+    std::vector<int> offsets(cellCount);
+    cudaMemcpy(offsets.data(), gpuOffsets, cellCount * sizeof(int),
+                               cudaMemcpyDeviceToHost);
+    
+    std::printf("Starting offsets per cell:\n");
+    for (int y = 0; y < map.height - 1; ++y) {
+        for (int x = 0; x < map.width - 1; ++x) {
+            std::printf("%d ", offsets[y * (map.width - 1) + x]);
+        }
+        std::printf("\n");
+    }
+
+    cudaFree(gpuOffsets);
     cudaFree(gpuCountsPerCell);
     cudaFree(gpuHeights);
 }

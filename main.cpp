@@ -161,6 +161,67 @@ void countSegmentsPerCell(const float* heights, int width, int height,
     countSegmentsKernel<<<blocks, threads>>>(heights, width, height, firstLevel, lastLevel, counts);
 }
 
+constexpr int scanThreads = 256;
+
+__global__ void scanBlocksKernel(const int* counts, int* offsets, int* blockSums, int count)
+{
+    __shared__ int values[scanThreads];
+    int tid = threadIdx.x;
+    int id = blockIdx.x * blockDim.x + tid;
+    values[tid] = id < count ? counts[id] : 0;
+    __syncthreads();
+
+    for (int stride = 1; stride < scanThreads; stride *= 2) {
+        int index = (tid + 1) * 2 * stride - 1;
+        if (index < scanThreads) values[index] += values[index - stride];
+        __syncthreads();
+    }
+
+    if (tid == 0) {
+        if (blockSums != nullptr) blockSums[blockIdx.x] = values[scanThreads - 1];
+        values[scanThreads - 1] = 0;
+    }
+    __syncthreads();
+
+    for (int stride = scanThreads / 2; stride > 0; stride /= 2) {
+        int index = (tid + 1) * 2 * stride - 1;
+        if (index < scanThreads) {
+            int left = values[index - stride];
+            values[index - stride] = values[index];
+            values[index] += left;
+        }
+        __syncthreads();
+    }
+
+    if (id < count) offsets[id] = values[tid];
+}
+
+__global__ void addBlockOffsetsKernel(int* offsets, const int* blockOffsets, int count)
+{
+    int id = blockIdx.x * blockDim.x + threadIdx.x;
+    if (id < count) offsets[id] += blockOffsets[blockIdx.x];
+}
+
+void scanCounts(const int* counts, int* offsets, int count)
+{
+    int blocks = (count - 1) / scanThreads + 1;
+    int* blockSums = nullptr;
+    int* blockOffsets = nullptr;
+
+    if (blocks > 1) {
+        cudaMalloc(&blockSums, blocks * sizeof(int));
+        cudaMalloc(&blockOffsets, blocks * sizeof(int));
+    }
+
+    scanBlocksKernel<<<blocks, scanThreads>>>(counts, offsets, blockSums, count);
+    if (blocks > 1) {
+        scanCounts(blockSums, blockOffsets, blocks);
+        addBlockOffsetsKernel<<<blocks, scanThreads>>>(offsets, blockOffsets, count);
+        cudaFree(blockOffsets);
+        cudaFree(blockSums);
+    }
+}
+
 }  // namespace
 
 int main()
@@ -184,16 +245,11 @@ int main()
     cudaMalloc(&gpuCountsPerCell, cellCount * sizeof(int));
     countSegmentsPerCell(gpuHeights, map.width, map.height, firstLevel, lastLevel, gpuCountsPerCell);
 
+    //copy back result
     std::vector<int> countsPerCell(cellCount);
-    cudaError_t error = cudaMemcpy(countsPerCell.data(), gpuCountsPerCell,
-                                   cellCount * sizeof(int), cudaMemcpyDeviceToHost);
-    if (error != cudaSuccess) {
-        std::fprintf(stderr, "Counts copy failed: %s\n", cudaGetErrorString(error));
-        cudaFree(gpuCountsPerCell);
-        cudaFree(gpuHeights);
-        return 1;
-    }
+    cudaMemcpy(countsPerCell.data(), gpuCountsPerCell, cellCount * sizeof(int), cudaMemcpyDeviceToHost);
 
+/*
     std::printf("Segments per cell:\n");
     for (int y = 0; y < map.height - 1; ++y) {
         for (int x = 0; x < map.width - 1; ++x) {
@@ -201,7 +257,26 @@ int main()
         }
         std::printf("\n");
     }
+*/
 
+    int* gpuOffsets = nullptr;
+    cudaMalloc(&gpuOffsets, cellCount * sizeof(int));
+
+    scanCounts(gpuCountsPerCell, gpuOffsets, cellCount);
+    
+    std::vector<int> offsets(cellCount);
+    cudaMemcpy(offsets.data(), gpuOffsets, cellCount * sizeof(int),
+                               cudaMemcpyDeviceToHost);
+
+    std::printf("Starting offsets per cell:\n");
+    for (int y = 0; y < map.height - 1; ++y) {
+        for (int x = 0; x < map.width - 1; ++x) {
+            std::printf("%d ", offsets[y * (map.width - 1) + x]);
+        }
+        std::printf("\n");
+    }
+
+    cudaFree(gpuOffsets);
     cudaFree(gpuCountsPerCell);
     cudaFree(gpuHeights);
 }
