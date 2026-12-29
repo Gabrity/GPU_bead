@@ -2,7 +2,7 @@
 #Órai anyag/
 
 # ---- Copilot instrukciók (helyi, nem kerül repóba) ----
-#.github/copilot-instructions.md
+.github/copilot-instructions.md
 
 # ---- C / C++ (GitHub C.gitignore + C++.gitignore) ----
 # Prerequisites
