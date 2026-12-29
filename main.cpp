@@ -128,6 +128,39 @@ int runGpuTest()
     return 0;
 }
 
+__global__ void countSegmentsKernel(const float* heights, int width, int height,
+                            int firstLevel, int lastLevel, int* counts)
+{
+    int cellId = blockIdx.x * blockDim.x + threadIdx.x;
+    int cellsX = width - 1;
+    if (cellId >= cellsX * (height - 1)) return;
+
+    int x = cellId % cellsX;
+    int y = cellId / cellsX;
+
+    float tl = heights[y * width + x];
+    float tr = heights[y * width + x + 1];
+    float bl = heights[(y + 1) * width + x];
+    float br = heights[(y + 1) * width + x + 1];
+
+    int segmentCount = 0;
+    for (int level = firstLevel; level <= lastLevel; level += 50) {
+        int type = (tl >= level) * 8 + (tr >= level) * 4 + (br >= level) * 2 + (bl >= level);
+        if (type == 5 || type == 10) segmentCount += 2;
+        else if (type != 0 && type != 15) segmentCount += 1;
+    }
+    counts[cellId] = segmentCount;
+}
+
+void countSegmentsPerCell(const float* heights, int width, int height,
+                   int firstLevel, int lastLevel, int* counts)
+{
+    int cellCount = (width - 1) * (height - 1);
+    int threads = 256;
+    int blocks = ((cellCount -1) / threads) + 1;
+    countSegmentsKernel<<<blocks, threads>>>(heights, width, height, firstLevel, lastLevel, counts);
+}
+
 }  // namespace
 
 int main()
@@ -138,10 +171,6 @@ int main()
 
     int firstLevel = static_cast<int>(std::floor(map.minValue / 50.0f)) * 50;
     int lastLevel = static_cast<int>(std::ceil(map.maxValue / 50.0f)) * 50;
-    std::vector<int> levels;
-    for (int level = firstLevel; level <= lastLevel; level += 50) {
-        levels.push_back(level);
-    }
     
     float* gpuHeights = nullptr;
     size_t bytes = map.h.size() * sizeof(float);
@@ -149,11 +178,30 @@ int main()
     cudaMalloc(&gpuHeights, bytes);
     cudaMemcpy(gpuHeights, map.h.data(), bytes, cudaMemcpyHostToDevice);
     
+    //count segments per cell
+    int* gpuCountsPerCell = nullptr;
+    int cellCount = (map.width - 1) * (map.height - 1);
+    cudaMalloc(&gpuCountsPerCell, cellCount * sizeof(int));
+    countSegmentsPerCell(gpuHeights, map.width, map.height, firstLevel, lastLevel, gpuCountsPerCell);
+
+    std::vector<int> countsPerCell(cellCount);
+    cudaError_t error = cudaMemcpy(countsPerCell.data(), gpuCountsPerCell,
+                                   cellCount * sizeof(int), cudaMemcpyDeviceToHost);
+    if (error != cudaSuccess) {
+        std::fprintf(stderr, "Counts copy failed: %s\n", cudaGetErrorString(error));
+        cudaFree(gpuCountsPerCell);
+        cudaFree(gpuHeights);
+        return 1;
+    }
+
+    std::printf("Segments per cell:\n");
     for (int y = 0; y < map.height - 1; ++y) {
         for (int x = 0; x < map.width - 1; ++x) {
-            // Cell processing goes here.
+            std::printf("%d ", countsPerCell[y * (map.width - 1) + x]);
         }
+        std::printf("\n");
     }
-    
+
+    cudaFree(gpuCountsPerCell);
     cudaFree(gpuHeights);
 }
