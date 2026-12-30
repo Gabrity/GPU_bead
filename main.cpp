@@ -481,6 +481,66 @@ static void drawLine(std::vector<unsigned char>& rgb, int imgW, int imgH,
     }
 }
 
+constexpr int pcrSharedThreads = 256;
+
+__global__ void pcrSharedKernel(const float* aIn, const float* bIn, const float* cIn, const float* dIn,
+                                float* xOut, int n)
+{
+    __shared__ float sa0[pcrSharedThreads], sb0[pcrSharedThreads], sc0[pcrSharedThreads], sd0[pcrSharedThreads];
+    __shared__ float sa1[pcrSharedThreads], sb1[pcrSharedThreads], sc1[pcrSharedThreads], sd1[pcrSharedThreads];
+
+    int i = threadIdx.x;
+    if (i < n) {
+        sa0[i] = aIn[i];
+        sb0[i] = bIn[i];
+        sc0[i] = cIn[i];
+        sd0[i] = dIn[i];
+    }
+    __syncthreads();
+
+    float *a = sa0, *b = sb0, *c = sc0, *d = sd0;
+    float *aOut = sa1, *bOut = sb1, *cOut = sc1, *dOut = sd1;
+
+    for (int stride = 1; stride < n; stride *= 2) {
+        if (i < n) {
+            float newA = 0.0f;
+            float newB = b[i];
+            float newC = 0.0f;
+            float newD = d[i];
+
+            int left = i - stride;
+            if (left >= 0) {
+                float alpha = a[i] / b[left];
+                newA = -alpha * a[left];
+                newB -= alpha * c[left];
+                newD -= alpha * d[left];
+            }
+
+            int right = i + stride;
+            if (right < n) {
+                float beta = c[i] / b[right];
+                newC = -beta * c[right];
+                newB -= beta * a[right];
+                newD -= beta * d[right];
+            }
+
+            aOut[i] = newA;
+            bOut[i] = newB;
+            cOut[i] = newC;
+            dOut[i] = newD;
+        }
+        __syncthreads();
+
+        float* tmp;
+        tmp = a; a = aOut; aOut = tmp;
+        tmp = b; b = bOut; bOut = tmp;
+        tmp = c; c = cOut; cOut = tmp;
+        tmp = d; d = dOut; dOut = tmp;
+    }
+
+    if (i < n) xOut[i] = d[i] / b[i];
+}
+
 __global__ void pcrStepKernel(const float* aIn, const float* bIn, const float* cIn, const float* dIn,
                               float* aOut, float* bOut, float* cOut, float* dOut,
                               int n, int stride)
@@ -535,34 +595,40 @@ static std::vector<float> solveTridiagonalGpu(const std::vector<float>& a,
     size_t bytes = n * sizeof(float);
 
     float *da0, *db0, *dc0, *dd0;
-    float *da1, *db1, *dc1, *dd1;
     cudaMalloc(&da0, bytes); cudaMalloc(&db0, bytes); cudaMalloc(&dc0, bytes); cudaMalloc(&dd0, bytes);
-    cudaMalloc(&da1, bytes); cudaMalloc(&db1, bytes); cudaMalloc(&dc1, bytes); cudaMalloc(&dd1, bytes);
 
     cudaMemcpy(da0, a.data(), bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(db0, b.data(), bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(dc0, c.data(), bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(dd0, rhs.data(), bytes, cudaMemcpyHostToDevice);
 
-    int threads = 256;
-    int blocks = ((n - 1) / threads) + 1;
+    std::vector<float> result(n);
+    if (n <= pcrSharedThreads) {
+        pcrSharedKernel<<<1, pcrSharedThreads>>>(da0, db0, dc0, dd0, dd0, n);
+        cudaMemcpy(result.data(), dd0, bytes, cudaMemcpyDeviceToHost);
+    } else {
+        float *da1, *db1, *dc1, *dd1;
+        cudaMalloc(&da1, bytes); cudaMalloc(&db1, bytes); cudaMalloc(&dc1, bytes); cudaMalloc(&dd1, bytes);
 
-    for (int stride = 1; stride < n; stride *= 2) {
-        pcrStepKernel<<<blocks, threads>>>(da0, db0, dc0, dd0, da1, db1, dc1, dd1, n, stride);
-        float* tmp;
-        tmp = da0; da0 = da1; da1 = tmp;
-        tmp = db0; db0 = db1; db1 = tmp;
-        tmp = dc0; dc0 = dc1; dc1 = tmp;
-        tmp = dd0; dd0 = dd1; dd1 = tmp;
+        int threads = 256;
+        int blocks = ((n - 1) / threads) + 1;
+
+        for (int stride = 1; stride < n; stride *= 2) {
+            pcrStepKernel<<<blocks, threads>>>(da0, db0, dc0, dd0, da1, db1, dc1, dd1, n, stride);
+            float* tmp;
+            tmp = da0; da0 = da1; da1 = tmp;
+            tmp = db0; db0 = db1; db1 = tmp;
+            tmp = dc0; dc0 = dc1; dc1 = tmp;
+            tmp = dd0; dd0 = dd1; dd1 = tmp;
+        }
+
+        divideKernel<<<blocks, threads>>>(dd0, db0, dd1, n);
+        cudaMemcpy(result.data(), dd1, bytes, cudaMemcpyDeviceToHost);
+
+        cudaFree(da1); cudaFree(db1); cudaFree(dc1); cudaFree(dd1);
     }
 
-    divideKernel<<<blocks, threads>>>(dd0, db0, dd1, n);
-
-    std::vector<float> result(n);
-    cudaMemcpy(result.data(), dd1, bytes, cudaMemcpyDeviceToHost);
-
     cudaFree(da0); cudaFree(db0); cudaFree(dc0); cudaFree(dd0);
-    cudaFree(da1); cudaFree(db1); cudaFree(dc1); cudaFree(dd1);
     return result;
 }
 
