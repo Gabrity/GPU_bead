@@ -95,3 +95,56 @@ void saveContoursPng(const Heightmap& map, const std::vector<Segment>& segments,
     stbi_write_png(path, imgW, imgH, 3, rgb.data(), imgW * 3);
     std::printf("Saved %s (%d x %d)\n", path, imgW, imgH);
 }
+
+void printContoursAscii(const Heightmap& map, const std::vector<Segment>& segments)
+{
+    int cols = map.width <= 100 ? (map.width - 1) * 4 + 1 : 73;
+    int rows = map.width <= 100 ? (map.height - 1) * 2 + 1 : 37;
+    float scaleX = static_cast<float>(cols - 1) / (map.width - 1);
+    float scaleY = static_cast<float>(rows - 1) / (map.height - 1);
+
+    const char* palette = " .:-=+";
+    int paletteSize = 6;
+    float range = map.maxValue - map.minValue;
+
+    std::vector<char> canvas(rows * cols, ' ');
+    for (int r = 0; r < rows; ++r) {
+        float gy = r / scaleY;
+        for (int c = 0; c < cols; ++c) {
+            float gx = c / scaleX;
+            float h = sampleHeight(map, gx, gy);
+            float t = range > 0.0f ? (h - map.minValue) / range : 0.0f;
+            int idx = static_cast<int>(t * (paletteSize - 1) + 0.5f);
+            if (idx < 0) idx = 0;
+            if (idx >= paletteSize) idx = paletteSize - 1;
+            canvas[r * cols + c] = palette[idx];
+        }
+    }
+
+    for (const Segment& s : segments) {
+        int x0 = static_cast<int>(std::lround(s.x1 * scaleX));
+        int y0 = static_cast<int>(std::lround(s.y1 * scaleY));
+        int x1 = static_cast<int>(std::lround(s.x2 * scaleX));
+        int y1 = static_cast<int>(std::lround(s.y2 * scaleY));
+        int dx = std::abs(x1 - x0);
+        int dy = -std::abs(y1 - y0);
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+
+        while (true) {
+            if (x0 >= 0 && x0 < cols && y0 >= 0 && y0 < rows) {
+                canvas[y0 * cols + x0] = '#';
+            }
+            if (x0 == x1 && y0 == y1) break;
+            int e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+    }
+
+    for (int r = 0; r < rows; ++r) {
+        std::fwrite(&canvas[r * cols], 1, cols, stdout);
+        std::putchar('\n');
+    }
+}

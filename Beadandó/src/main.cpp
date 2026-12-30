@@ -96,6 +96,7 @@ int main()
     }
 
     //draw image
+    printContoursAscii(map, segments);
     saveContoursPng(map, segments, "contours.png");
 
     cudaFree(gpuSegments);
