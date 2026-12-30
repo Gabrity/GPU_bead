@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -227,6 +228,18 @@ struct Segment {
     float x1, y1;
     float x2, y2;
     int level;
+    int edgeA;
+    int edgeB;
+};
+
+struct Point {
+    float x, y;
+};
+
+struct Chain {
+    int level;
+    bool closed;
+    std::vector<Point> points;
 };
 
 __device__ void interpolateEdge(int edge, int x, int y,
@@ -252,13 +265,24 @@ __device__ void interpolateEdge(int edge, int x, int y,
     }
 }
 
+__device__ int globalEdgeId(int edge, int x, int y, int width)
+{
+    if (edge == 0) return (y * width + x) * 2;
+    if (edge == 1) return (y * width + (x + 1)) * 2 + 1;
+    if (edge == 2) return ((y + 1) * width + x) * 2;
+    return (y * width + x) * 2 + 1;
+}
+
 __device__ void emitSegment(Segment* segments, int& out, int edgeA, int edgeB,
-                            int x, int y, float tl, float tr, float br, float bl, int level)
+                            int x, int y, int width,
+                            float tl, float tr, float br, float bl, int level)
 {
     Segment s;
     interpolateEdge(edgeA, x, y, tl, tr, br, bl, level, s.x1, s.y1);
     interpolateEdge(edgeB, x, y, tl, tr, br, bl, level, s.x2, s.y2);
     s.level = level;
+    s.edgeA = globalEdgeId(edgeA, x, y, width);
+    s.edgeB = globalEdgeId(edgeB, x, y, width);
     segments[out++] = s;
 }
 
@@ -282,18 +306,18 @@ __global__ void writeSegmentsKernel(const float* heights, int width, int height,
     for (int level = firstLevel; level <= lastLevel; level += 50) {
         int type = (tl >= level) * 8 + (tr >= level) * 4 + (br >= level) * 2 + (bl >= level);
 
-        if (type == 1 || type == 14) emitSegment(segments, out, 3, 2, x, y, tl, tr, br, bl, level);
-        else if (type == 2 || type == 13) emitSegment(segments, out, 2, 1, x, y, tl, tr, br, bl, level);
-        else if (type == 3 || type == 12) emitSegment(segments, out, 3, 1, x, y, tl, tr, br, bl, level);
-        else if (type == 4 || type == 11) emitSegment(segments, out, 0, 1, x, y, tl, tr, br, bl, level);
-        else if (type == 6 || type == 9) emitSegment(segments, out, 0, 2, x, y, tl, tr, br, bl, level);
-        else if (type == 7 || type == 8) emitSegment(segments, out, 0, 3, x, y, tl, tr, br, bl, level);
+        if (type == 1 || type == 14) emitSegment(segments, out, 3, 2, x, y, width, tl, tr, br, bl, level);
+        else if (type == 2 || type == 13) emitSegment(segments, out, 2, 1, x, y, width, tl, tr, br, bl, level);
+        else if (type == 3 || type == 12) emitSegment(segments, out, 3, 1, x, y, width, tl, tr, br, bl, level);
+        else if (type == 4 || type == 11) emitSegment(segments, out, 0, 1, x, y, width, tl, tr, br, bl, level);
+        else if (type == 6 || type == 9) emitSegment(segments, out, 0, 2, x, y, width, tl, tr, br, bl, level);
+        else if (type == 7 || type == 8) emitSegment(segments, out, 0, 3, x, y, width, tl, tr, br, bl, level);
         else if (type == 5) {
-            emitSegment(segments, out, 0, 1, x, y, tl, tr, br, bl, level);
-            emitSegment(segments, out, 2, 3, x, y, tl, tr, br, bl, level);
+            emitSegment(segments, out, 0, 1, x, y, width, tl, tr, br, bl, level);
+            emitSegment(segments, out, 2, 3, x, y, width, tl, tr, br, bl, level);
         } else if (type == 10) {
-            emitSegment(segments, out, 0, 3, x, y, tl, tr, br, bl, level);
-            emitSegment(segments, out, 2, 1, x, y, tl, tr, br, bl, level);
+            emitSegment(segments, out, 0, 3, x, y, width, tl, tr, br, bl, level);
+            emitSegment(segments, out, 2, 1, x, y, width, tl, tr, br, bl, level);
         }
     }
 }
@@ -307,6 +331,92 @@ void writeSegments(const float* heights, int width, int height,
     int blocks = ((cellCount - 1) / threads) + 1;
     writeSegmentsKernel<<<blocks, threads>>>(heights, width, height, firstLevel, lastLevel,
                                              offsets, segments);
+}
+
+using EdgeKey = std::pair<int, int>;
+
+static int findNextSegment(const std::map<EdgeKey, std::vector<int>>& byEdge,
+                           const std::vector<bool>& used,
+                           int level, int edge)
+{
+    auto it = byEdge.find({level, edge});
+    if (it == byEdge.end()) return -1;
+    for (int idx : it->second) {
+        if (!used[idx]) return idx;
+    }
+    return -1;
+}
+
+static std::vector<Chain> buildChains(const std::vector<Segment>& segments)
+{
+    std::map<EdgeKey, std::vector<int>> byEdge;
+    for (int i = 0; i < static_cast<int>(segments.size()); ++i) {
+        byEdge[{segments[i].level, segments[i].edgeA}].push_back(i);
+        byEdge[{segments[i].level, segments[i].edgeB}].push_back(i);
+    }
+
+    std::vector<bool> used(segments.size(), false);
+    std::vector<Chain> chains;
+
+    for (int start = 0; start < static_cast<int>(segments.size()); ++start) {
+        if (used[start]) continue;
+
+        const Segment& s0 = segments[start];
+        used[start] = true;
+
+        Chain chain;
+        chain.level = s0.level;
+        chain.closed = false;
+        chain.points.push_back({s0.x1, s0.y1});
+        chain.points.push_back({s0.x2, s0.y2});
+
+        int startEdge = s0.edgeA;
+        int curEdge = s0.edgeB;
+
+        while (true) {
+            int next = findNextSegment(byEdge, used, chain.level, curEdge);
+            if (next == -1) break;
+
+            used[next] = true;
+            const Segment& s = segments[next];
+            if (s.edgeA == curEdge) {
+                chain.points.push_back({s.x2, s.y2});
+                curEdge = s.edgeB;
+            } else {
+                chain.points.push_back({s.x1, s.y1});
+                curEdge = s.edgeA;
+            }
+
+            if (curEdge == startEdge) {
+                chain.closed = true;
+                chain.points.pop_back();
+                break;
+            }
+        }
+
+        if (!chain.closed) {
+            std::reverse(chain.points.begin(), chain.points.end());
+            curEdge = startEdge;
+            while (true) {
+                int next = findNextSegment(byEdge, used, chain.level, curEdge);
+                if (next == -1) break;
+
+                used[next] = true;
+                const Segment& s = segments[next];
+                if (s.edgeA == curEdge) {
+                    chain.points.push_back({s.x2, s.y2});
+                    curEdge = s.edgeB;
+                } else {
+                    chain.points.push_back({s.x1, s.y1});
+                    curEdge = s.edgeA;
+                }
+            }
+        }
+
+        chains.push_back(std::move(chain));
+    }
+
+    return chains;
 }
 
 static float sampleHeight(const Heightmap& map, float gx, float gy)
@@ -439,6 +549,15 @@ int main()
         const Segment& s = segments[i];
         std::printf("[%d] level %d: (%.2f, %.2f) -> (%.2f, %.2f)\n",
                     i, s.level, s.x1, s.y1, s.x2, s.y2);
+    }
+
+    //chain segments
+    std::vector<Chain> chains = buildChains(segments);
+    std::printf("Total chains: %zu\n", chains.size());
+    for (size_t i = 0; i < chains.size(); ++i) {
+        std::printf("[%zu] level %d, %s, %zu points\n",
+                    i, chains[i].level, chains[i].closed ? "closed" : "open",
+                    chains[i].points.size());
     }
 
     //draw image
