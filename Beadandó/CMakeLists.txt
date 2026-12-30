@@ -17,5 +17,5 @@ endif()
 add_library(heightmap STATIC src/heightmap.cpp)
 target_include_directories(heightmap PUBLIC src)
 
-add_executable(contours src/main.cpp src/count_segments.cu src/scan.cu)
+add_executable(contours src/main.cpp src/count_segments.cu src/scan.cu src/write_segments.cu)
 target_link_libraries(contours PRIVATE heightmap)

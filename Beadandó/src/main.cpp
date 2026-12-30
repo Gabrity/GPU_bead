@@ -4,10 +4,14 @@
 #include <cuda_runtime.h>
 
 #include "heightmap.h"
+#include "segment.h"
 
 void countSegmentsPerCell(const float* heights, int width, int height,
                    int firstLevel, int lastLevel, int* counts);
 void scanCounts(const int* counts, int* offsets, int count);
+void writeSegments(const float* heights, int width, int height,
+                   int firstLevel, int lastLevel,
+                   const int* offsets, Segment* segments);
 
 int main()
 {
@@ -52,7 +56,7 @@ int main()
     std::vector<int> offsets(cellCount);
     cudaMemcpy(offsets.data(), gpuOffsets, cellCount * sizeof(int),
                                cudaMemcpyDeviceToHost);
-    
+/*
     std::printf("Starting offsets per cell:\n");
     for (int y = 0; y < map.height - 1; ++y) {
         for (int x = 0; x < map.width - 1; ++x) {
@@ -60,7 +64,27 @@ int main()
         }
         std::printf("\n");
     }
+*/
+    //write segments
+    int totalSegments = offsets[cellCount - 1] + countsPerCell[cellCount - 1];
+    Segment* gpuSegments = nullptr;
+    cudaMalloc(&gpuSegments, totalSegments * sizeof(Segment));
+    writeSegments(gpuHeights, map.width, map.height, firstLevel, lastLevel,
+                  gpuOffsets, gpuSegments);
 
+    std::vector<Segment> segments(totalSegments);
+    cudaMemcpy(segments.data(), gpuSegments, totalSegments * sizeof(Segment),
+               cudaMemcpyDeviceToHost);
+
+    std::printf("Total segments: %d\n", totalSegments);
+    int preview = totalSegments < 10 ? totalSegments : 10;
+    for (int i = 0; i < preview; ++i) {
+        const Segment& s = segments[i];
+        std::printf("[%d] level %d: (%.2f, %.2f) -> (%.2f, %.2f)\n",
+                    i, s.level, s.x1, s.y1, s.x2, s.y2);
+    }
+
+    cudaFree(gpuSegments);
     cudaFree(gpuOffsets);
     cudaFree(gpuCountsPerCell);
     cudaFree(gpuHeights);
