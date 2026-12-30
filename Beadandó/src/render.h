@@ -5,6 +5,5 @@
 #include "heightmap.h"
 #include "segment.h"
 
-void saveContoursPng(const Heightmap& map, const std::vector<Segment>& segments,
+void saveContoursPng(const Heightmap& map, const std::vector<CubicBezier>& curves,
                      const char* path);
-void printContoursAscii(const Heightmap& map, const std::vector<Segment>& segments);

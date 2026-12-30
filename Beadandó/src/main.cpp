@@ -3,6 +3,7 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+#include "bezier.h"
 #include "chains.h"
 #include "heightmap.h"
 #include "render.h"
@@ -95,9 +96,12 @@ int main()
                     chains[i].points.size());
     }
 
+    //fit bezier curves
+    std::vector<CubicBezier> curves = buildBezierCurves(chains);
+    std::printf("Total Bezier curves: %zu\n", curves.size());
+
     //draw image
-    printContoursAscii(map, segments);
-    saveContoursPng(map, segments, "contours.png");
+    saveContoursPng(map, curves, "contours.png");
 
     cudaFree(gpuSegments);
     cudaFree(gpuOffsets);

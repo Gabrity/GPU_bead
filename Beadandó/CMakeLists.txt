@@ -23,6 +23,7 @@ add_executable(contours
   src/scan.cu
   src/write_segments.cu
   src/chains.cpp
+  src/bezier.cu
   src/render.cpp
 )
 target_include_directories(contours PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

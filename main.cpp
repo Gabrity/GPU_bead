@@ -242,6 +242,11 @@ struct Chain {
     std::vector<Point> points;
 };
 
+struct CubicBezier {
+    Point p0, c1, c2, p3;
+    int level;
+};
+
 __device__ void interpolateEdge(int edge, int x, int y,
                                 float tl, float tr, float br, float bl,
                                 int level, float& px, float& py)
@@ -476,57 +481,240 @@ static void drawLine(std::vector<unsigned char>& rgb, int imgW, int imgH,
     }
 }
 
-static void printContoursAscii(const Heightmap& map, const std::vector<Segment>& segments)
+__global__ void pcrStepKernel(const float* aIn, const float* bIn, const float* cIn, const float* dIn,
+                              float* aOut, float* bOut, float* cOut, float* dOut,
+                              int n, int stride)
 {
-    int cols = map.width <= 100 ? (map.width - 1) * 4 + 1 : 73;
-    int rows = map.width <= 100 ? (map.height - 1) * 2 + 1 : 37;
-    float scaleX = static_cast<float>(cols - 1) / (map.width - 1);
-    float scaleY = static_cast<float>(rows - 1) / (map.height - 1);
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
 
-    const char* palette = " .:-=+";
-    int paletteSize = 6;
-    float range = map.maxValue - map.minValue;
+    float a = aIn[i];
+    float b = bIn[i];
+    float c = cIn[i];
+    float d = dIn[i];
 
-    std::vector<char> canvas(rows * cols, ' ');
-    for (int r = 0; r < rows; ++r) {
-        float gy = r / scaleY;
-        for (int c = 0; c < cols; ++c) {
-            float gx = c / scaleX;
-            float h = sampleHeight(map, gx, gy);
-            float t = range > 0.0f ? (h - map.minValue) / range : 0.0f;
-            int idx = static_cast<int>(t * (paletteSize - 1) + 0.5f);
-            if (idx < 0) idx = 0;
-            if (idx >= paletteSize) idx = paletteSize - 1;
-            canvas[r * cols + c] = palette[idx];
+    float newA = 0.0f;
+    float newB = b;
+    float newC = 0.0f;
+    float newD = d;
+
+    int left = i - stride;
+    if (left >= 0) {
+        float alpha = a / bIn[left];
+        newA = -alpha * aIn[left];
+        newB -= alpha * cIn[left];
+        newD -= alpha * dIn[left];
+    }
+
+    int right = i + stride;
+    if (right < n) {
+        float beta = c / bIn[right];
+        newC = -beta * cIn[right];
+        newB -= beta * aIn[right];
+        newD -= beta * dIn[right];
+    }
+
+    aOut[i] = newA;
+    bOut[i] = newB;
+    cOut[i] = newC;
+    dOut[i] = newD;
+}
+
+__global__ void divideKernel(const float* d, const float* b, float* x, int n)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) x[i] = d[i] / b[i];
+}
+
+static std::vector<float> solveTridiagonalGpu(const std::vector<float>& a,
+                                              const std::vector<float>& b,
+                                              const std::vector<float>& c,
+                                              const std::vector<float>& rhs)
+{
+    int n = static_cast<int>(b.size());
+    size_t bytes = n * sizeof(float);
+
+    float *da0, *db0, *dc0, *dd0;
+    float *da1, *db1, *dc1, *dd1;
+    cudaMalloc(&da0, bytes); cudaMalloc(&db0, bytes); cudaMalloc(&dc0, bytes); cudaMalloc(&dd0, bytes);
+    cudaMalloc(&da1, bytes); cudaMalloc(&db1, bytes); cudaMalloc(&dc1, bytes); cudaMalloc(&dd1, bytes);
+
+    cudaMemcpy(da0, a.data(), bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(db0, b.data(), bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(dc0, c.data(), bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(dd0, rhs.data(), bytes, cudaMemcpyHostToDevice);
+
+    int threads = 256;
+    int blocks = ((n - 1) / threads) + 1;
+
+    for (int stride = 1; stride < n; stride *= 2) {
+        pcrStepKernel<<<blocks, threads>>>(da0, db0, dc0, dd0, da1, db1, dc1, dd1, n, stride);
+        float* tmp;
+        tmp = da0; da0 = da1; da1 = tmp;
+        tmp = db0; db0 = db1; db1 = tmp;
+        tmp = dc0; dc0 = dc1; dc1 = tmp;
+        tmp = dd0; dd0 = dd1; dd1 = tmp;
+    }
+
+    divideKernel<<<blocks, threads>>>(dd0, db0, dd1, n);
+
+    std::vector<float> result(n);
+    cudaMemcpy(result.data(), dd1, bytes, cudaMemcpyDeviceToHost);
+
+    cudaFree(da0); cudaFree(db0); cudaFree(dc0); cudaFree(dd0);
+    cudaFree(da1); cudaFree(db1); cudaFree(dc1); cudaFree(dd1);
+    return result;
+}
+
+static std::vector<float> solveCyclicGpu(const std::vector<float>& rhs)
+{
+    int n = static_cast<int>(rhs.size());
+    std::vector<float> a(n, 1.0f), b(n, 4.0f), c(n, 1.0f), u(n, 0.0f);
+
+    float gamma = -4.0f;
+    a[0] = 0.0f;
+    c[n - 1] = 0.0f;
+    b[0] -= gamma;
+    b[n - 1] -= 1.0f / gamma;
+    u[0] = gamma;
+    u[n - 1] = 1.0f;
+
+    std::vector<float> y = solveTridiagonalGpu(a, b, c, rhs);
+    std::vector<float> z = solveTridiagonalGpu(a, b, c, u);
+
+    float vy = y[0] + y[n - 1] / gamma;
+    float vz = z[0] + z[n - 1] / gamma;
+    float factor = vy / (1.0f + vz);
+
+    std::vector<float> x(n);
+    for (int i = 0; i < n; ++i) {
+        x[i] = y[i] - factor * z[i];
+    }
+    return x;
+}
+
+static void appendOpenChain(const Chain& chain, std::vector<CubicBezier>& out)
+{
+    int m = static_cast<int>(chain.points.size());
+    if (m < 2) return;
+
+    int n = m - 1;
+    if (n == 1) {
+        Point p0 = chain.points[0];
+        Point p1 = chain.points[1];
+        Point c1 = {(2.0f * p0.x + p1.x) / 3.0f, (2.0f * p0.y + p1.y) / 3.0f};
+        Point c2 = {(p0.x + 2.0f * p1.x) / 3.0f, (p0.y + 2.0f * p1.y) / 3.0f};
+        out.push_back({p0, c1, c2, p1, chain.level});
+        return;
+    }
+
+    std::vector<float> a(n, 1.0f), b(n, 4.0f), c(n, 1.0f);
+    std::vector<float> rx(n), ry(n);
+
+    a[0] = 0.0f;
+    b[0] = 2.0f;
+    c[0] = 1.0f;
+    rx[0] = chain.points[0].x + 2.0f * chain.points[1].x;
+    ry[0] = chain.points[0].y + 2.0f * chain.points[1].y;
+
+    for (int i = 1; i < n - 1; ++i) {
+        rx[i] = 4.0f * chain.points[i].x + 2.0f * chain.points[i + 1].x;
+        ry[i] = 4.0f * chain.points[i].y + 2.0f * chain.points[i + 1].y;
+    }
+
+    a[n - 1] = 2.0f;
+    b[n - 1] = 7.0f;
+    c[n - 1] = 0.0f;
+    rx[n - 1] = 8.0f * chain.points[n - 1].x + chain.points[n].x;
+    ry[n - 1] = 8.0f * chain.points[n - 1].y + chain.points[n].y;
+
+    std::vector<float> c1x = solveTridiagonalGpu(a, b, c, rx);
+    std::vector<float> c1y = solveTridiagonalGpu(a, b, c, ry);
+
+    for (int i = 0; i < n; ++i) {
+        Point p0 = chain.points[i];
+        Point p3 = chain.points[i + 1];
+        Point c1 = {c1x[i], c1y[i]};
+        Point c2;
+        if (i < n - 1) {
+            c2 = {2.0f * p3.x - c1x[i + 1], 2.0f * p3.y - c1y[i + 1]};
+        } else {
+            c2 = {0.5f * (p3.x + c1x[n - 1]), 0.5f * (p3.y + c1y[n - 1])};
+        }
+        out.push_back({p0, c1, c2, p3, chain.level});
+    }
+}
+
+static void appendClosedChain(const Chain& chain, std::vector<CubicBezier>& out)
+{
+    int n = static_cast<int>(chain.points.size());
+    if (n < 3) {
+        appendOpenChain(chain, out);
+        return;
+    }
+
+    std::vector<float> rx(n), ry(n);
+    for (int i = 0; i < n; ++i) {
+        int next = (i + 1) % n;
+        rx[i] = 4.0f * chain.points[i].x + 2.0f * chain.points[next].x;
+        ry[i] = 4.0f * chain.points[i].y + 2.0f * chain.points[next].y;
+    }
+
+    std::vector<float> c1x = solveCyclicGpu(rx);
+    std::vector<float> c1y = solveCyclicGpu(ry);
+
+    for (int i = 0; i < n; ++i) {
+        int next = (i + 1) % n;
+        Point p0 = chain.points[i];
+        Point p3 = chain.points[next];
+        Point c1 = {c1x[i], c1y[i]};
+        Point c2 = {2.0f * p3.x - c1x[next], 2.0f * p3.y - c1y[next]};
+        out.push_back({p0, c1, c2, p3, chain.level});
+    }
+}
+
+static std::vector<CubicBezier> buildBezierCurves(const std::vector<Chain>& chains)
+{
+    std::vector<CubicBezier> curves;
+    for (const Chain& chain : chains) {
+        if (chain.closed) appendClosedChain(chain, curves);
+        else appendOpenChain(chain, curves);
+    }
+    return curves;
+}
+
+template <typename Plot>
+static void plotCubicBezier(float x0, float y0, float x1, float y1,
+                            float x2, float y2, float x3, float y3,
+                            Plot plot, int depth = 0)
+{
+    float dx = x3 - x0;
+    float dy = y3 - y0;
+    float d1 = std::fabs((x1 - x3) * dy - (y1 - y3) * dx);
+    float d2 = std::fabs((x2 - x3) * dy - (y2 - y3) * dx);
+    float len = std::sqrt(dx * dx + dy * dy);
+
+    if (depth >= 12 || len < 0.75f || (d1 + d2) <= 0.5f * len) {
+        int ix0 = static_cast<int>(std::lround(x0));
+        int iy0 = static_cast<int>(std::lround(y0));
+        int ix1 = static_cast<int>(std::lround(x3));
+        int iy1 = static_cast<int>(std::lround(y3));
+        if (std::abs(ix1 - ix0) <= 1 && std::abs(iy1 - iy0) <= 1) {
+            plot(ix0, iy0);
+            plot(ix1, iy1);
+            return;
         }
     }
 
-    for (const Segment& s : segments) {
-        int x0 = static_cast<int>(std::lround(s.x1 * scaleX));
-        int y0 = static_cast<int>(std::lround(s.y1 * scaleY));
-        int x1 = static_cast<int>(std::lround(s.x2 * scaleX));
-        int y1 = static_cast<int>(std::lround(s.y2 * scaleY));
-        int dx = std::abs(x1 - x0);
-        int dy = -std::abs(y1 - y0);
-        int sx = x0 < x1 ? 1 : -1;
-        int sy = y0 < y1 ? 1 : -1;
-        int err = dx + dy;
+    float x01 = 0.5f * (x0 + x1), y01 = 0.5f * (y0 + y1);
+    float x12 = 0.5f * (x1 + x2), y12 = 0.5f * (y1 + y2);
+    float x23 = 0.5f * (x2 + x3), y23 = 0.5f * (y2 + y3);
+    float x012 = 0.5f * (x01 + x12), y012 = 0.5f * (y01 + y12);
+    float x123 = 0.5f * (x12 + x23), y123 = 0.5f * (y12 + y23);
+    float xm = 0.5f * (x012 + x123), ym = 0.5f * (y012 + y123);
 
-        while (true) {
-            if (x0 >= 0 && x0 < cols && y0 >= 0 && y0 < rows) {
-                canvas[y0 * cols + x0] = '#';
-            }
-            if (x0 == x1 && y0 == y1) break;
-            int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
-    }
-
-    for (int r = 0; r < rows; ++r) {
-        std::fwrite(&canvas[r * cols], 1, cols, stdout);
-        std::putchar('\n');
-    }
+    plotCubicBezier(x0, y0, x01, y01, x012, y012, xm, ym, plot, depth + 1);
+    plotCubicBezier(xm, ym, x123, y123, x23, y23, x3, y3, plot, depth + 1);
 }
 
 }  // namespace
@@ -613,8 +801,11 @@ int main()
                     chains[i].points.size());
     }
 
+    //fit bezier curves
+    std::vector<CubicBezier> curves = buildBezierCurves(chains);
+    std::printf("Total Bezier curves: %zu\n", curves.size());
+
     //draw image
-    printContoursAscii(map, segments);
     int scale = map.width <= 100 ? 60 : 1;
     int imgW = (map.width - 1) * scale;
     int imgH = (map.height - 1) * scale;
@@ -632,12 +823,20 @@ int main()
         }
     }
 
-    for (const Segment& s : segments) {
-        drawLine(rgb, imgW, imgH,
-                 static_cast<int>(std::lround(s.x1 * scale)),
-                 static_cast<int>(std::lround(s.y1 * scale)),
-                 static_cast<int>(std::lround(s.x2 * scale)),
-                 static_cast<int>(std::lround(s.y2 * scale)));
+    auto plot = [&](int x, int y) {
+        if (x >= 0 && x < imgW && y >= 0 && y < imgH) {
+            int idx = (y * imgW + x) * 3;
+            rgb[idx] = 20;
+            rgb[idx + 1] = 20;
+            rgb[idx + 2] = 20;
+        }
+    };
+
+    for (const CubicBezier& b : curves) {
+        plotCubicBezier(b.p0.x * scale, b.p0.y * scale,
+                        b.c1.x * scale, b.c1.y * scale,
+                        b.c2.x * scale, b.c2.y * scale,
+                        b.p3.x * scale, b.p3.y * scale, plot);
     }
 
     std::ofstream ppm("contours.ppm", std::ios::binary);

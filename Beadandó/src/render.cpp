@@ -41,30 +41,42 @@ static void heightToColor(float t, unsigned char& r, unsigned char& g, unsigned 
     }
 }
 
-static void drawLine(std::vector<unsigned char>& rgb, int imgW, int imgH,
-                     int x0, int y0, int x1, int y1)
+template <typename Plot>
+static void plotCubicBezier(float x0, float y0, float x1, float y1,
+                            float x2, float y2, float x3, float y3,
+                            Plot plot, int depth = 0)
 {
-    int dx = std::abs(x1 - x0);
-    int dy = -std::abs(y1 - y0);
-    int sx = x0 < x1 ? 1 : -1;
-    int sy = y0 < y1 ? 1 : -1;
-    int err = dx + dy;
+    // Subdivide with De Casteljau until control points lie within half a pixel of the chord.
+    float dx = x3 - x0;
+    float dy = y3 - y0;
+    float d1 = std::fabs((x1 - x3) * dy - (y1 - y3) * dx);
+    float d2 = std::fabs((x2 - x3) * dy - (y2 - y3) * dx);
+    float len = std::sqrt(dx * dx + dy * dy);
 
-    while (true) {
-        if (x0 >= 0 && x0 < imgW && y0 >= 0 && y0 < imgH) {
-            int idx = (y0 * imgW + x0) * 3;
-            rgb[idx] = 20;
-            rgb[idx + 1] = 20;
-            rgb[idx + 2] = 20;
+    if (depth >= 12 || len < 0.75f || (d1 + d2) <= 0.5f * len) {
+        int ix0 = static_cast<int>(std::lround(x0));
+        int iy0 = static_cast<int>(std::lround(y0));
+        int ix1 = static_cast<int>(std::lround(x3));
+        int iy1 = static_cast<int>(std::lround(y3));
+        if (std::abs(ix1 - ix0) <= 1 && std::abs(iy1 - iy0) <= 1) {
+            plot(ix0, iy0);
+            plot(ix1, iy1);
+            return;
         }
-        if (x0 == x1 && y0 == y1) break;
-        int e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
     }
+
+    float x01 = 0.5f * (x0 + x1), y01 = 0.5f * (y0 + y1);
+    float x12 = 0.5f * (x1 + x2), y12 = 0.5f * (y1 + y2);
+    float x23 = 0.5f * (x2 + x3), y23 = 0.5f * (y2 + y3);
+    float x012 = 0.5f * (x01 + x12), y012 = 0.5f * (y01 + y12);
+    float x123 = 0.5f * (x12 + x23), y123 = 0.5f * (y12 + y23);
+    float xm = 0.5f * (x012 + x123), ym = 0.5f * (y012 + y123);
+
+    plotCubicBezier(x0, y0, x01, y01, x012, y012, xm, ym, plot, depth + 1);
+    plotCubicBezier(xm, ym, x123, y123, x23, y23, x3, y3, plot, depth + 1);
 }
 
-void saveContoursPng(const Heightmap& map, const std::vector<Segment>& segments,
+void saveContoursPng(const Heightmap& map, const std::vector<CubicBezier>& curves,
                      const char* path)
 {
     int scale = map.width <= 100 ? 60 : 1;
@@ -84,67 +96,22 @@ void saveContoursPng(const Heightmap& map, const std::vector<Segment>& segments,
         }
     }
 
-    for (const Segment& s : segments) {
-        drawLine(rgb, imgW, imgH,
-                 static_cast<int>(std::lround(s.x1 * scale)),
-                 static_cast<int>(std::lround(s.y1 * scale)),
-                 static_cast<int>(std::lround(s.x2 * scale)),
-                 static_cast<int>(std::lround(s.y2 * scale)));
+    auto plot = [&](int x, int y) {
+        if (x >= 0 && x < imgW && y >= 0 && y < imgH) {
+            int idx = (y * imgW + x) * 3;
+            rgb[idx] = 20;
+            rgb[idx + 1] = 20;
+            rgb[idx + 2] = 20;
+        }
+    };
+
+    for (const CubicBezier& b : curves) {
+        plotCubicBezier(b.p0.x * scale, b.p0.y * scale,
+                        b.c1.x * scale, b.c1.y * scale,
+                        b.c2.x * scale, b.c2.y * scale,
+                        b.p3.x * scale, b.p3.y * scale, plot);
     }
 
     stbi_write_png(path, imgW, imgH, 3, rgb.data(), imgW * 3);
     std::printf("Saved %s (%d x %d)\n", path, imgW, imgH);
-}
-
-void printContoursAscii(const Heightmap& map, const std::vector<Segment>& segments)
-{
-    int cols = map.width <= 100 ? (map.width - 1) * 4 + 1 : 73;
-    int rows = map.width <= 100 ? (map.height - 1) * 2 + 1 : 37;
-    float scaleX = static_cast<float>(cols - 1) / (map.width - 1);
-    float scaleY = static_cast<float>(rows - 1) / (map.height - 1);
-
-    const char* palette = " .:-=+";
-    int paletteSize = 6;
-    float range = map.maxValue - map.minValue;
-
-    std::vector<char> canvas(rows * cols, ' ');
-    for (int r = 0; r < rows; ++r) {
-        float gy = r / scaleY;
-        for (int c = 0; c < cols; ++c) {
-            float gx = c / scaleX;
-            float h = sampleHeight(map, gx, gy);
-            float t = range > 0.0f ? (h - map.minValue) / range : 0.0f;
-            int idx = static_cast<int>(t * (paletteSize - 1) + 0.5f);
-            if (idx < 0) idx = 0;
-            if (idx >= paletteSize) idx = paletteSize - 1;
-            canvas[r * cols + c] = palette[idx];
-        }
-    }
-
-    for (const Segment& s : segments) {
-        int x0 = static_cast<int>(std::lround(s.x1 * scaleX));
-        int y0 = static_cast<int>(std::lround(s.y1 * scaleY));
-        int x1 = static_cast<int>(std::lround(s.x2 * scaleX));
-        int y1 = static_cast<int>(std::lround(s.y2 * scaleY));
-        int dx = std::abs(x1 - x0);
-        int dy = -std::abs(y1 - y0);
-        int sx = x0 < x1 ? 1 : -1;
-        int sy = y0 < y1 ? 1 : -1;
-        int err = dx + dy;
-
-        while (true) {
-            if (x0 >= 0 && x0 < cols && y0 >= 0 && y0 < rows) {
-                canvas[y0 * cols + x0] = '#';
-            }
-            if (x0 == x1 && y0 == y1) break;
-            int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
-    }
-
-    for (int r = 0; r < rows; ++r) {
-        std::fwrite(&canvas[r * cols], 1, cols, stdout);
-        std::putchar('\n');
-    }
 }

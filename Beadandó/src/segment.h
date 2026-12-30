@@ -19,3 +19,8 @@ struct Chain {
     bool closed;
     std::vector<Point> points;
 };
+
+struct CubicBezier {
+    Point p0, c1, c2, p3;
+    int level;
+};
